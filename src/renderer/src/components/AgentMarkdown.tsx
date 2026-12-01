@@ -2,18 +2,16 @@ import {
   Children,
   cloneElement,
   isValidElement,
-  useMemo,
-  useRef,
   useState,
   useEffect,
   memo,
 } from "react";
-import {
-  Streamdown,
-  isLastFormulaRenderable,
-  preprocessLaTeX,
-} from "@lobehub/streamdown";
-import Markdown, { type Components, type ExtraProps } from "react-markdown";
+import { Streamdown } from "@lobehub/streamdown";
+import Markdown, {
+  type Components,
+  type ExtraProps,
+  type Options,
+} from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
@@ -313,6 +311,12 @@ const DIRECTION_COMPONENTS: Components = {
   pre: ({ node: _node, ...props }) => <pre {...props} dir="ltr" />,
 };
 
+// A single `$` never opens a formula: only `$$` delimiters are maths, so price
+// prose and `$VARS` are never reinterpreted as TeX.
+const MATH_REMARK_PLUGINS: NonNullable<Options["remarkPlugins"]> = [
+  [remarkMath, { singleDollarTextMath: false }],
+];
+
 // Shared element overrides for both renderers. Streamdown takes react-markdown's
 // `components` contract, so one map serves the streaming and settled paths.
 const MARKDOWN_COMPONENTS: Components = {
@@ -378,15 +382,6 @@ const MARKDOWN_COMPONENTS: Components = {
   },
 };
 
-// Mirrors Streamdown's `latexGuard` on the settled path: while the trailing
-// formula still cannot render, hold the last frame that could, so a half-arrived
-// $$… never flashes raw source or a KaTeX error.
-function useHeldFormulaFrame(content: string): string {
-  const held = useRef(content);
-  if (isLastFormulaRenderable(content)) held.current = content;
-  return held.current;
-}
-
 // Shared Markdown renderer that opens links externally. Streaming text goes
 // through Streamdown, which re-parses only the open block as it grows; settled
 // text goes through react-markdown, whose single document tree is what resolves
@@ -399,14 +394,12 @@ const AgentMarkdown = memo(function AgentMarkdown({
   children: string;
   streaming?: boolean;
 }): React.JSX.Element {
-  const prepared = useMemo(() => preprocessLaTeX(children), [children]);
-  const settled = useHeldFormulaFrame(prepared);
   return (
     <div className="chat-markdown">
       {streaming ? (
         <Streamdown
-          content={prepared}
-          remarkPlugins={[remarkGfm, remarkMath]}
+          content={children}
+          remarkPlugins={[remarkGfm, ...MATH_REMARK_PLUGINS]}
           rehypePlugins={[rehypeKatex]}
           latexGuard
           smoothing="realtime"
@@ -414,11 +407,11 @@ const AgentMarkdown = memo(function AgentMarkdown({
         />
       ) : (
         <Markdown
-          remarkPlugins={[remarkGfm, remarkMath]}
+          remarkPlugins={[remarkGfm, ...MATH_REMARK_PLUGINS]}
           rehypePlugins={[rehypeKatex]}
           components={MARKDOWN_COMPONENTS}
         >
-          {settled}
+          {children}
         </Markdown>
       )}
     </div>

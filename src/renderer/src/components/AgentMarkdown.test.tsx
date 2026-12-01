@@ -363,20 +363,23 @@ describe("AgentMarkdown math", () => {
     expect(container.querySelector(".katex-display")).not.toBeNull();
   });
 
-  it("renders inline single-dollar math", () => {
+  it("renders a single-line $$ formula inline", () => {
     const { container } = render(
-      <AgentMarkdown>{"growth is $x^2$ per unit"}</AgentMarkdown>,
+      <AgentMarkdown>{"$$E = mc^2$$"}</AgentMarkdown>,
     );
     expect(container.querySelector(".katex")).not.toBeNull();
     expect(container.querySelector(".katex-display")).toBeNull();
   });
 
-  it("does not typeset escaped currency prose", () => {
+  it("leaves single-dollar prose literal", () => {
+    // Only `$$` opens maths; a lone `$` around prose and prices stays text.
     const { container } = render(
-      <AgentMarkdown>{"pay $50, get $20"}</AgentMarkdown>,
+      <AgentMarkdown>{"pay $50, get $20 and $HOME and $x^2$"}</AgentMarkdown>,
     );
     expect(container.querySelector(".katex")).toBeNull();
-    expect(container.textContent).toContain("pay $50, get $20");
+    expect(container.textContent).toContain(
+      "pay $50, get $20 and $HOME and $x^2$",
+    );
   });
 
   // @lat: [[chat-math-rendering#Streaming text renders per block]]
