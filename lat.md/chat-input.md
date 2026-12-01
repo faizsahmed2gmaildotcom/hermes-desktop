@@ -2,6 +2,12 @@
 
 The chat composer keeps message entry and its supporting controls inside one accessible, visually unified surface.
 
+## Prompt direction
+
+The textarea uses native automatic direction and plain-text bidi handling so mixed Arabic, Hebrew, Persian and English prompts display in their reading order while preserving the submitted text.
+
+[[src/renderer/src/screens/Chat/ChatInput.test.tsx]] checks that the actual textarea declares automatic direction and submits a mixed-language, multiline prompt verbatim. The shared renderer's message-direction behavior is described in [[rtl-chat#Bidirectional message rendering]].
+
 ## Animated composer border
 
 The composer uses a theme-aware decorative beam without changing its keyboard, attachment, voice, or submission behavior.
@@ -28,6 +34,26 @@ A rejected file followed by a valid file can still fill the final available atta
 
 [[src/renderer/src/screens/Chat/attachmentUtils.test.ts]] covers an oversized text file followed by a valid text file when one slot remains.
 
+## Attachment order
+
+Composer attachments can change order by dragging a grip to another chip or pressing an arrow key while a grip has focus.
+
+[[src/renderer/src/screens/Chat/ChatInput.tsx#ChatInput]] moves attachments by ID so changes to the staged list during a drag preserve the intended source and target. A private drag format separates chip reordering from operating-system file drops.
+
+### Drag feedback follows the active target
+
+The composer clears the target outline when the pointer leaves a chip, avoids outlining the source, and clears drag feedback on drop or drag end.
+
+### Keyboard reordering preserves accepted snapshots
+
+Arrow keys change the staged order with focus on the moved grip. A pending send keeps its original order and clears only the attachment IDs it submitted when accepted. Reordering the same staged files cannot admit a duplicate send.
+
+The grip uses the shared inset keyboard focus treatment, with increased contrast and forced-color modes covered by [[tests/focus-outline.test.ts]].
+
+### External file drops retain their route
+
+Dropping an operating-system file over an attachment chip reaches the outer file-drop handler without reordering staged files.
+
 ## Submission acknowledgement
 
 The composer clears only an accepted submission snapshot. Refused Send, Quick Ask and slash selections keep their draft and staged files and show the rejection for retry.
@@ -41,3 +67,9 @@ Actual composer Send and Quick Ask keep the exact draft and prepared attachment 
 ### Accepted snapshots preserve newer drafts
 
 An accepted earlier submission removes only its staged files and leaves a newer draft or file intact. An imperative composer reset also excludes delayed acknowledgements.
+
+## Attachment compression dimensions
+
+Each downsampling step applies its cumulative scale to the original image once. The 64-pixel minimum checks the next actual dimensions, allowing useful smaller attachments instead of rejecting them early.
+
+[[src/renderer/src/screens/Chat/attachmentUtils.ts#compressImageToFit]] preserves the size target and alpha format policy. [[src/renderer/src/screens/Chat/imageCompression.test.ts]] verifies continued reduction to 104 pixels and refusal when a sub-64-pixel image would be required.

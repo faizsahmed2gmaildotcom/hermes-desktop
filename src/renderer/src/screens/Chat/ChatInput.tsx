@@ -8,10 +8,18 @@ import {
   forwardRef,
   useImperativeHandle,
 } from "react";
-import { Square as Stop, Search, Paperclip, Mic, ArrowUp } from "lucide-react";
+import {
+  Square as Stop,
+  Search,
+  Paperclip,
+  Mic,
+  ArrowUp,
+  GripVertical,
+} from "lucide-react";
 import { BorderBeam } from "border-beam";
 import { isImeComposing } from "./keyboard";
 import { useI18n } from "../../components/useI18n";
+import { localizeDefinition } from "../../../../shared/i18n/definitions";
 import { useChatPreferences } from "../../components/ChatPreferencesProvider";
 import { useTheme } from "../../components/ThemeProvider";
 import { SLASH_COMMANDS, type SlashCommand } from "./slashCommands";
@@ -33,6 +41,24 @@ import { AttachmentChip } from "../../components/AttachmentChip";
 import { ContextGauge, type ContextUsage } from "./ContextGauge";
 import type { Attachment } from "../../../../shared/attachments";
 
+const ATTACHMENT_DRAG_TYPE = "application/x-hermes-composer-attachment";
+
+interface AttachmentDrag {
+  sourceId: string;
+  targetId: string | null;
+  scope: string | undefined;
+}
+
+function pendingSubmissionKey(
+  scope: string | undefined,
+  generation: number,
+  draft: string,
+  attachments: readonly Attachment[],
+): string {
+  // Reordering a staged set must not admit a duplicate pending send.
+  const ids = attachments.map((attachment) => attachment.id).sort();
+  return JSON.stringify([scope, generation, draft, ids]);
+}
 export interface ChatInputHandle {
   setText(text: string): void;
   appendText(text: string): void;
@@ -92,7 +118,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     },
     ref,
   ): React.JSX.Element {
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
     const { spellcheckEnabled } = useChatPreferences();
     const { resolvedAppearance: beamTheme } = useTheme();
     const [input, setInputState] = useState("");
@@ -109,6 +135,18 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     const [slashSelectedIndex, setSlashSelectedIndex] = useState(0);
     const [attachments, setAttachments] = useState<Attachment[]>([]);
     const [attachmentError, setAttachmentError] = useState<string | null>(null);
+    const [attachmentDrag, setAttachmentDrag] = useState<AttachmentDrag | null>(
+      null,
+    );
+    const attachmentReorderFocusRef = useRef<HTMLButtonElement | null>(null);
+    const activeAttachmentDrag =
+      attachmentDrag &&
+      attachmentDrag.scope === submissionScope &&
+      attachments.some(
+        (attachment) => attachment.id === attachmentDrag.sourceId,
+      )
+        ? attachmentDrag
+        : null;
     const [submissionError, setSubmissionError] = useState<string | null>(null);
     const [pendingSubmissions, setPendingSubmissions] = useState<
       ReadonlySet<string>
@@ -157,7 +195,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
       const el = inputRef.current;
       if (!el) return;
       el.style.height = "auto";
-      el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+      el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
     }, []);
 
     // Resize the textarea once per committed value, in a layout effect, rather
@@ -172,6 +210,11 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     useLayoutEffect(() => {
       autoResize();
     }, [input, autoResize]);
+
+    useLayoutEffect(() => {
+      attachmentReorderFocusRef.current?.focus();
+      attachmentReorderFocusRef.current = null;
+    }, [attachments]);
 
     const applyHistoryText = useCallback(
       (text: string): void => {
@@ -266,6 +309,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
           setInput("");
           setAttachments([]);
           setAttachmentError(null);
+          setAttachmentDrag(null);
           setSubmissionError(null);
           if (inputRef.current) inputRef.current.style.height = "auto";
         },
@@ -318,20 +362,28 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
           command,
           normalizedName: command.name.toLowerCase(),
           normalizedDescription: command.description.toLowerCase(),
+          localizedDescription: localizeDefinition(
+            command.description,
+            locale,
+          ).toLowerCase(),
         })),
-      [slashCommands],
+      [slashCommands, locale],
     );
 
     const filteredSlashCommands = useMemo(() => {
       if (!slashMenuOpen) return [];
       const query = slashFilter.toLowerCase();
+      const descriptionQuery = query.slice(1);
       return searchableSlashCommands
-        .filter(({ normalizedName, normalizedDescription }) => {
-          return (
-            normalizedName.includes(query) ||
-            normalizedDescription.includes(query.slice(1))
-          );
-        })
+        .filter(
+          ({ normalizedName, normalizedDescription, localizedDescription }) => {
+            return (
+              normalizedName.includes(query) ||
+              normalizedDescription.includes(descriptionQuery) ||
+              localizedDescription.includes(descriptionQuery)
+            );
+          },
+        )
         .sort((a, b) => {
           const aStarts = a.normalizedName.startsWith(query);
           const bStarts = b.normalizedName.startsWith(query);
@@ -377,13 +429,13 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     function slashCategoryLabel(category: SlashCommand["category"]): string {
       switch (category) {
         case "chat":
-          return "Chat";
+          return localizeDefinition("Chat", locale);
         case "info":
-          return "Pages & settings";
+          return localizeDefinition("Pages & settings", locale);
         case "tools":
-          return "Tools & skills";
+          return localizeDefinition("Tools & skills", locale);
         case "agent":
-          return "Hermes Agent";
+          return localizeDefinition("Hermes Agent", locale);
       }
     }
 
@@ -415,12 +467,12 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
       const scope = submissionScopeRef.current;
       const generation = submissionGenerationRef.current;
       const draftRevision = inputRevisionRef.current;
-      const key = JSON.stringify([
+      const key = pendingSubmissionKey(
         scope,
         generation,
         draft,
-        sendAttachments.map((attachment) => attachment.id),
-      ]);
+        sendAttachments,
+      );
       if (pendingSubmissionsRef.current.has(key)) return;
       pendingSubmissionsRef.current.add(key);
       setPendingSubmissions(new Set(pendingSubmissionsRef.current));
@@ -566,6 +618,100 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
       setAttachmentError(null);
     }
 
+    function moveAttachment(sourceId: string, targetId: string): void {
+      setAttachments((current) => {
+        const from = current.findIndex(
+          (attachment) => attachment.id === sourceId,
+        );
+        const to = current.findIndex(
+          (attachment) => attachment.id === targetId,
+        );
+        if (from < 0 || to < 0 || from === to) return current;
+
+        const next = [...current];
+        next.splice(from, 1);
+        next.splice(to, 0, current[from]);
+        return next;
+      });
+    }
+
+    function startAttachmentDrag(
+      event: React.DragEvent<HTMLButtonElement>,
+      sourceId: string,
+    ): void {
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData(ATTACHMENT_DRAG_TYPE, sourceId);
+      setAttachmentDrag({ sourceId, targetId: null, scope: submissionScope });
+    }
+
+    function canReorderFromTransfer(transfer: DataTransfer): boolean {
+      return (
+        transfer.types.includes(ATTACHMENT_DRAG_TYPE) &&
+        !transfer.types.includes("Files")
+      );
+    }
+
+    function hoverAttachment(
+      event: React.DragEvent<HTMLDivElement>,
+      id: string,
+    ): void {
+      if (!activeAttachmentDrag || !canReorderFromTransfer(event.dataTransfer))
+        return;
+      event.preventDefault();
+      const targetId = id === activeAttachmentDrag.sourceId ? null : id;
+      event.dataTransfer.dropEffect = targetId ? "move" : "none";
+      if (activeAttachmentDrag.targetId !== targetId)
+        setAttachmentDrag({ ...activeAttachmentDrag, targetId });
+    }
+
+    function leaveAttachment(
+      event: React.DragEvent<HTMLDivElement>,
+      id: string,
+    ): void {
+      if (
+        event.relatedTarget instanceof Node &&
+        event.currentTarget.contains(event.relatedTarget)
+      )
+        return;
+      setAttachmentDrag((current) =>
+        current?.targetId === id ? { ...current, targetId: null } : current,
+      );
+    }
+
+    function dropAttachment(
+      event: React.DragEvent<HTMLDivElement>,
+      targetId: string,
+    ): void {
+      if (!activeAttachmentDrag || !canReorderFromTransfer(event.dataTransfer))
+        return;
+      event.preventDefault();
+      setAttachmentDrag(null);
+      const sourceId = event.dataTransfer.getData(ATTACHMENT_DRAG_TYPE);
+      if (sourceId === activeAttachmentDrag.sourceId)
+        moveAttachment(sourceId, targetId);
+    }
+
+    function reorderAttachmentWithKeyboard(
+      event: React.KeyboardEvent<HTMLButtonElement>,
+      sourceId: string,
+    ): void {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+        return;
+
+      event.preventDefault();
+      const index = attachments.findIndex(
+        (attachment) => attachment.id === sourceId,
+      );
+      const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+      const previous = rtl ? "ArrowRight" : "ArrowLeft";
+      const target = attachments[index + (event.key === previous ? -1 : 1)];
+      if (index < 0 || !target) return;
+
+      attachmentReorderFocusRef.current = event.currentTarget;
+      moveAttachment(sourceId, target.id);
+    }
+
     // Pre-send validation gate (#369): even with the queue model from
     // PR #379, we still block Send when readiness fails — a queued message
     // with a missing API key would just fail later. The !isLoading gate
@@ -573,12 +719,12 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     // can queue messages while the agent is mid-response.
     const readinessOk = readiness?.ok !== false;
     const submissionPending = pendingSubmissions.has(
-      JSON.stringify([
+      pendingSubmissionKey(
         submissionScope,
         submissionGenerationRef.current,
         input,
-        attachments.map((attachment) => attachment.id),
-      ]),
+        attachments,
+      ),
     );
     const canSend =
       (input.trim().length > 0 || attachments.length > 0) &&
@@ -674,7 +820,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                           {row.command.name?.replace(/^\//, "")}
                         </span>
                         <span className="slash-menu-item-desc">
-                          {row.command.description}
+                          {localizeDefinition(row.command.description, locale)}
                         </span>
                         <span className="slash-menu-item-badge">
                           {slashCategoryLabel(row.command.category)}
@@ -723,12 +869,39 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
         )}
         {(attachments.length > 0 || attachmentError) && (
           <div className="chat-attachment-strip">
-            {attachments.map((att) => (
-              <AttachmentChip
+            {attachments.map((att, index) => (
+              <div
                 key={att.id}
-                attachment={att}
-                onRemove={() => removeAttachment(att.id)}
-              />
+                className={`chat-attachment-item${activeAttachmentDrag?.sourceId === att.id ? " attachment-dragging" : ""}${activeAttachmentDrag?.targetId === att.id ? " attachment-drag-over" : ""}`}
+                onDragOver={(event) => hoverAttachment(event, att.id)}
+                onDragLeave={(event) => leaveAttachment(event, att.id)}
+                onDrop={(event) => dropAttachment(event, att.id)}
+              >
+                {attachments.length > 1 && (
+                  <button
+                    type="button"
+                    className="attachment-reorder-handle"
+                    aria-label={t("chat.reorderAttachment", {
+                      name: att.name,
+                      position: index + 1,
+                      total: attachments.length,
+                    })}
+                    aria-keyshortcuts="ArrowLeft ArrowRight"
+                    draggable
+                    onDragStart={(event) => startAttachmentDrag(event, att.id)}
+                    onDragEnd={() => setAttachmentDrag(null)}
+                    onKeyDown={(event) =>
+                      reorderAttachmentWithKeyboard(event, att.id)
+                    }
+                  >
+                    <GripVertical size={14} aria-hidden="true" />
+                  </button>
+                )}
+                <AttachmentChip
+                  attachment={att}
+                  onRemove={() => removeAttachment(att.id)}
+                />
+              </div>
             ))}
             {attachmentError && (
               <div className="chat-attachment-error" role="alert">
@@ -759,6 +932,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
             <textarea
               ref={inputRef}
               className="chat-input"
+              dir="auto"
               placeholder={t("chat.typeMessage")}
               value={input}
               onChange={handleInputChange}

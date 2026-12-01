@@ -6282,6 +6282,7 @@ body:has(.shell-vibrant),
   border: none;
   box-shadow: none;
   color: var(--text-primary);
+  unicode-bidi: plaintext;
   filter: none;
   font-size: 14px;
   font-family: var(--font-sans);
@@ -6289,7 +6290,7 @@ body:has(.shell-vibrant),
   outline: none;
   resize: none;
   min-height: 20px;
-  max-height: 120px;
+  max-height: 200px;
   overflow-y: auto;
   line-height: 1.4;
   box-sizing: border-box;
@@ -6772,6 +6773,43 @@ body:has(.shell-vibrant),
 .diag-icon-info,
 .diag-icon-ok {
   color: var(--text-secondary);
+}
+
+.chat-attachment-item {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+}
+
+.attachment-reorder-handle {
+  display: grid;
+  place-items: center;
+  padding: 0 3px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: grab;
+}
+
+.attachment-reorder-handle:hover,
+.attachment-reorder-handle:focus-visible {
+  color: var(--text-primary);
+}
+
+.attachment-reorder-handle:active {
+  cursor: grabbing;
+}
+
+.attachment-dragging {
+  opacity: 0.4;
+}
+
+.attachment-drag-over {
+  outline: 2px dashed var(--border-focus, var(--accent));
+  outline-offset: 2px;
 }
 
 .attachment-chip {
