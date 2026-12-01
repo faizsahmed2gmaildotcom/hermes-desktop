@@ -353,3 +353,47 @@ describe("AgentMarkdown", () => {
     expect(declared.container.querySelector(".chat-code-plain")).not.toBeNull();
   });
 });
+
+describe("AgentMarkdown math", () => {
+  // @lat: [[chat-math-rendering#Settled text renders as one document]]
+  it("renders a $$ block as display math", () => {
+    const { container } = render(
+      <AgentMarkdown>{"$$\nE = mc^2\n$$"}</AgentMarkdown>,
+    );
+    expect(container.querySelector(".katex-display")).not.toBeNull();
+  });
+
+  it("renders inline single-dollar math", () => {
+    const { container } = render(
+      <AgentMarkdown>{"growth is $x^2$ per unit"}</AgentMarkdown>,
+    );
+    expect(container.querySelector(".katex")).not.toBeNull();
+    expect(container.querySelector(".katex-display")).toBeNull();
+  });
+
+  it("does not typeset escaped currency prose", () => {
+    const { container } = render(
+      <AgentMarkdown>{"pay $50, get $20"}</AgentMarkdown>,
+    );
+    expect(container.querySelector(".katex")).toBeNull();
+    expect(container.textContent).toContain("pay $50, get $20");
+  });
+
+  // @lat: [[chat-math-rendering#Streaming text renders per block]]
+  it("renders math while a message is still streaming", () => {
+    const { container } = render(
+      <AgentMarkdown streaming>{"$$\nE = mc^2\n$$"}</AgentMarkdown>,
+    );
+    expect(container.querySelector(".katex-display")).not.toBeNull();
+  });
+
+  it("keeps math typeset when a streaming message settles", () => {
+    // The renderer swaps from Streamdown to react-markdown at completion; the
+    // formula must survive the swap.
+    const view = render(
+      <AgentMarkdown streaming>{"$$\nE = mc^2\n$$"}</AgentMarkdown>,
+    );
+    view.rerender(<AgentMarkdown>{"$$\nE = mc^2\n$$"}</AgentMarkdown>);
+    expect(view.container.querySelector(".katex-display")).not.toBeNull();
+  });
+});

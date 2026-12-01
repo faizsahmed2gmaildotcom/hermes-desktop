@@ -2,12 +2,22 @@ import {
   Children,
   cloneElement,
   isValidElement,
+  useMemo,
+  useRef,
   useState,
   useEffect,
   memo,
 } from "react";
+import {
+  Streamdown,
+  isLastFormulaRenderable,
+  preprocessLaTeX,
+} from "@lobehub/streamdown";
 import Markdown, { type Components, type ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
 import { Copy } from "lucide-react";
 import { useI18n } from "./useI18n";
 import { MediaImage, DownloadChip } from "./MediaImage";
@@ -101,6 +111,22 @@ function PlainCodeView({ code }: { code: string }): React.JSX.Element {
 // message is still streaming (index-based keys shift as the AST grows, which
 // would otherwise reset a per-component useState back to collapsed).
 const expandedCodeBlocks = new Set<string>();
+
+// Streamdown parses each top-level block on its own, so node offsets restart at
+// zero per block and two same-language fences would collide. Key expansion on
+// the fence's first non-empty line: it appears as soon as the block does and
+// never changes while the block streams.
+function codeBlockId(
+  className: string | undefined,
+  raw: string,
+): string | undefined {
+  const line = raw.split("\n").find((entry) => entry.trim().length > 0);
+  if (line == null) return undefined;
+  let hash = 5381;
+  for (let index = 0; index < line.length; index++)
+    hash = (hash * 33 + line.charCodeAt(index)) | 0;
+  return `${className ?? ""}:${(hash >>> 0).toString(36)}`;
+}
 
 // Code block with syntax highlighting and copy button (lazy-loaded highlighter)
 function CodeBlock({
@@ -287,88 +313,114 @@ const DIRECTION_COMPONENTS: Components = {
   pre: ({ node: _node, ...props }) => <pre {...props} dir="ltr" />,
 };
 
-// Shared Markdown renderer that opens links externally
-const AgentMarkdown = memo(function AgentMarkdown({
-  children,
-}: {
-  children: string;
-}): React.JSX.Element {
-  return (
-    <div className="chat-markdown">
-      <Markdown
-        remarkPlugins={[remarkGfm]}
-        components={{
-          ...DIRECTION_COMPONENTS,
-          a: ({ href, children, node: _node, ...props }) => (
-            <a
-              {...props}
-              href={href}
-              onClick={(e) => {
-                e.preventDefault();
-                if (!href) return;
-                try {
-                  const url = new URL(href, "https://placeholder.invalid");
-                  if (!["http:", "https:", "mailto:"].includes(url.protocol)) {
-                    return;
-                  }
-                  if (url.protocol === "http:" || url.protocol === "https:") {
-                    const event = new CustomEvent("web-preview:navigate", {
-                      detail: href,
-                    });
-                    document.dispatchEvent(event);
-                    return;
-                  }
-                } catch {
-                  return;
-                }
-                window.hermesAPI.openExternal(href);
-              }}
-            >
-              {children}
-            </a>
-          ),
-          img: ({ src }) => {
-            if (typeof src !== "string" || src.length === 0) return null;
-            // ![alt](file.pdf) parses as a markdown image but isn't an image —
-            // route those to the download chip instead of letting MediaImage
-            // try to load a non-image MIME and fail. (Follow-up from #303.)
-            const token = describeImageSrc(src);
-            return token.isImage ? (
-              <MediaImage token={token} />
-            ) : (
-              <DownloadChip token={token} />
-            );
-          },
-          code: ({ className, children, node, ...props }) => {
-            const isInline =
-              !className &&
-              typeof children === "string" &&
-              !children.includes("\n");
-            if (isInline) {
-              return (
-                <code className={className} {...props} dir="ltr">
-                  {children}
-                </code>
-              );
-            }
-            // Source offset of the opening fence is stable as the block streams,
-            // so it survives react-markdown's streaming remounts (unlike index
-            // keys) and uniquely identifies this block within the message.
-            const start = node?.position?.start;
-            const blockId =
-              start != null
-                ? `${start.offset ?? start.line}:${className ?? ""}`
-                : undefined;
-            return (
-              <CodeBlock className={className} blockId={blockId}>
-                {children}
-              </CodeBlock>
-            );
-          },
-        }}
+// Shared element overrides for both renderers. Streamdown takes react-markdown's
+// `components` contract, so one map serves the streaming and settled paths.
+const MARKDOWN_COMPONENTS: Components = {
+  ...DIRECTION_COMPONENTS,
+  a: ({ href, children, node: _node, ...props }) => (
+    <a
+      {...props}
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        if (!href) return;
+        try {
+          const url = new URL(href, "https://placeholder.invalid");
+          if (!["http:", "https:", "mailto:"].includes(url.protocol)) {
+            return;
+          }
+          if (url.protocol === "http:" || url.protocol === "https:") {
+            const event = new CustomEvent("web-preview:navigate", {
+              detail: href,
+            });
+            document.dispatchEvent(event);
+            return;
+          }
+        } catch {
+          return;
+        }
+        window.hermesAPI.openExternal(href);
+      }}
+    >
+      {children}
+    </a>
+  ),
+  img: ({ src }) => {
+    if (typeof src !== "string" || src.length === 0) return null;
+    // ![alt](file.pdf) parses as a markdown image but isn't an image — route
+    // those to the download chip instead of letting MediaImage try to load a
+    // non-image MIME and fail. (Follow-up from #303.)
+    const token = describeImageSrc(src);
+    return token.isImage ? (
+      <MediaImage token={token} />
+    ) : (
+      <DownloadChip token={token} />
+    );
+  },
+  code: ({ className, children, ...props }) => {
+    const isInline =
+      !className && typeof children === "string" && !children.includes("\n");
+    if (isInline) {
+      return (
+        <code className={className} {...props} dir="ltr">
+          {children}
+        </code>
+      );
+    }
+    return (
+      <CodeBlock
+        className={className}
+        blockId={codeBlockId(className, String(children))}
       >
         {children}
-      </Markdown>
+      </CodeBlock>
+    );
+  },
+};
+
+// Mirrors Streamdown's `latexGuard` on the settled path: while the trailing
+// formula still cannot render, hold the last frame that could, so a half-arrived
+// $$… never flashes raw source or a KaTeX error.
+function useHeldFormulaFrame(content: string): string {
+  const held = useRef(content);
+  if (isLastFormulaRenderable(content)) held.current = content;
+  return held.current;
+}
+
+// Shared Markdown renderer that opens links externally. Streaming text goes
+// through Streamdown, which re-parses only the open block as it grows; settled
+// text goes through react-markdown, whose single document tree is what resolves
+// document-scoped constructs — GFM footnotes and reference links — that a
+// block-split parse would strand. See lat.md/chat-math-rendering.
+const AgentMarkdown = memo(function AgentMarkdown({
+  children,
+  streaming = false,
+}: {
+  children: string;
+  streaming?: boolean;
+}): React.JSX.Element {
+  const prepared = useMemo(() => preprocessLaTeX(children), [children]);
+  const settled = useHeldFormulaFrame(prepared);
+  return (
+    <div className="chat-markdown">
+      {streaming ? (
+        <Streamdown
+          content={prepared}
+          remarkPlugins={[remarkGfm, remarkMath]}
+          rehypePlugins={[rehypeKatex]}
+          latexGuard
+          smoothing="realtime"
+          components={MARKDOWN_COMPONENTS}
+        />
+      ) : (
+        <Markdown
+          remarkPlugins={[remarkGfm, remarkMath]}
+          rehypePlugins={[rehypeKatex]}
+          components={MARKDOWN_COMPONENTS}
+        >
+          {settled}
+        </Markdown>
+      )}
     </div>
   );
 });
