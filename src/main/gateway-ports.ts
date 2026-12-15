@@ -34,7 +34,7 @@ function listNamedProfiles(): string[] {
   try {
     return readdirSync(dir).filter((name) => {
       try {
-        return statSync(join(dir, name)).isDirectory();
+        return statSync(join(dir, name)).isDirectory() && name !== ".deleted";
       } catch {
         return false;
       }

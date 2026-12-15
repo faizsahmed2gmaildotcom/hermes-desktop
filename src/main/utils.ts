@@ -40,7 +40,7 @@ export function normalizeProfileName(profile?: unknown): string | undefined {
   }
 
   if (!isValidNamedProfileName(profile)) {
-    throw new Error(PROFILE_NAME_ERROR);
+    throw new Error(`Invalid profile name "${profile}". ${PROFILE_NAME_ERROR}`);
   }
 
   return profile;
