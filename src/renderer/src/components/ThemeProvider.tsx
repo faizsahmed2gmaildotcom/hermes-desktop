@@ -11,7 +11,6 @@ import {
   type ThemeAppearance,
   THEMES,
   THEME_STORAGE_KEY as STORAGE_KEY,
-  type ThemeAppearance,
 } from "../constants";
 import { isLightColor, rgbaToCss, type RGBA } from "../theme/color";
 import { THEME_TOKENS, type ThemeToken } from "../theme/tokens";
