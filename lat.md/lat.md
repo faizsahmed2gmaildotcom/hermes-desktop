@@ -29,6 +29,7 @@ This directory defines the high-level concepts, business logic, and architecture
 - [[subagents]] — the in-chat roster of a conversation's delegated children, fed by relayed `subagent.*` events and the `subagent.list` roster.
 - [[session-title-generation]] — Unicode-safe automatic titles for untitled local sessions.
 - [[sidebar-navigation]] — paged sidebar history, project groups, row actions and the Search Sessions modal opened with Cmd/Ctrl+K.
+- [[theme-creator]] — the three-picker theme editor shell, simple-mode aliases, per-token Auto-set derivation, live inline theme application, and session-only draft.
 - [[context-folder]] — the per-session linked working folder, persisted in a desktop-owned state.db table so a re-opened conversation restores its folder.
 - [[main-process]] — the Electron main-process entrypoint, app lifecycle modules, and centralized IPC registry.
 - [[remote-dashboard-oauth]] — direct Remote dashboard browser authentication, main-process cookie isolation, and single-use WebSocket ticket handling.
