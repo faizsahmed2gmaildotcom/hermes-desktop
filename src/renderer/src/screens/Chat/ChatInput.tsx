@@ -59,7 +59,6 @@ function pendingSubmissionKey(
   const ids = attachments.map((attachment) => attachment.id).sort();
   return JSON.stringify([scope, generation, draft, ids]);
 }
-
 export interface ChatInputHandle {
   setText(text: string): void;
   appendText(text: string): void;
