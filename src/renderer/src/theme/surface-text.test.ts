@@ -1,0 +1,188 @@
+// @ts-expect-error Node built-ins are available to Vitest, but intentionally
+// excluded from the renderer application's type environment.
+import { readFileSync } from "node:fs";
+// @ts-expect-error See the Vitest-only Node import above.
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { contrastRatio, parseHex, type RGBA } from "./color";
+
+declare const __dirname: string;
+
+const css = readFileSync(join(__dirname, "../assets/main.css"), "utf8").replace(
+  /\/\*[\s\S]*?\*\//g,
+  "",
+);
+
+interface Rule {
+  selector: string;
+  body: string;
+}
+
+const rules: Rule[] = [];
+for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const selector = match[1].trim().replace(/\s+/g, " ");
+  const body = match[2];
+  if (selector.startsWith("@")) continue;
+  if (/^(from|to|\d+(?:\.\d+)?%)$/.test(selector)) continue;
+  rules.push({ selector, body });
+}
+
+function backgroundValues(body: string): string[] {
+  return [
+    ...body.matchAll(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/g),
+  ].map((match) => match[1]);
+}
+
+function paintContext(body: string): "primary" | "secondary" | null {
+  let primary = false;
+  let secondary = false;
+  for (const value of backgroundValues(body)) {
+    // A status tint or background fallback that merely falls back to
+    // bg-secondary inherits the primary context.
+    const normalized = value
+      .replace(
+        /var\(--(?:error-bg|warning-bg|success-bg), *var\(--bg-secondary\)\)/g,
+        "",
+      )
+      .replace(
+        /var\(--bg-primary, *var\(--bg-secondary\)\)/g,
+        "var(--bg-primary)",
+      );
+    if (normalized.includes("var(--bg-secondary")) secondary = true;
+    if (normalized.includes("var(--bg-primary")) primary = true;
+  }
+  if (secondary) return "secondary";
+  if (primary) return "primary";
+  return null;
+}
+
+function themeBlock(selector: string): Record<string, string> | null {
+  const rule = rules.find((candidate) => candidate.selector === selector);
+  if (!rule) return null;
+  const tokens: Record<string, string> = {};
+  for (const match of rule.body.matchAll(/--([a-z-]+)\s*:\s*([^;]+);/g)) {
+    tokens[match[1]] = match[2].trim();
+  }
+  return tokens;
+}
+
+describe("surface text tokens in main.css", () => {
+  it("retires the old muted token", () => {
+    expect(css).not.toMatch(/var\(--text-muted\)/);
+  });
+
+  it("only uses raw primary text on the four tooltip exceptions", () => {
+    const rawColorRules = rules
+      .filter((rule) =>
+        /(?<![a-z-])color\s*:\s*[^;]*var\(--text-/.test(rule.body),
+      )
+      .map((rule) => rule.selector);
+    expect(rawColorRules.sort()).toEqual(
+      [
+        ".gateway-toggle-wrapper[data-tooltip]::before",
+        ".kanban-card-action[data-tooltip]::after, .kanban-header .btn[data-tooltip]::after, .kanban-board-chip-add[data-tooltip]::after",
+        ".schedules-action-btn[data-tooltip]::after",
+        ".sidebar-footer-action[data-tooltip]::after",
+      ].sort(),
+    );
+  });
+
+  it("declares the matching context bundle on every primary/secondary surface", () => {
+    const expected = {
+      primary: {
+        "--surface-bg": "var(--bg-primary)",
+        "--surface-text": "var(--text-primary)",
+        "--surface-text-muted": "var(--text-primary-muted)",
+      },
+      secondary: {
+        "--surface-bg": "var(--bg-secondary)",
+        "--surface-text": "var(--text-secondary)",
+        "--surface-text-muted": "var(--text-secondary-muted)",
+      },
+    } as const;
+    const invalid: string[] = [];
+    for (const rule of rules) {
+      if (rule.selector.startsWith("[data-theme=")) continue;
+      const context = paintContext(rule.body);
+      const hasAnySurfaceVar =
+        /--surface-(?:bg|text|text-muted|text-dim)\s*:/.test(rule.body);
+      if (!context && !hasAnySurfaceVar) continue;
+      if (!context) {
+        invalid.push(
+          `${rule.selector}: declares surface vars without a surface`,
+        );
+        continue;
+      }
+      const declarations = new Map<string, string>();
+      for (const match of rule.body.matchAll(
+        /--surface-(?:bg|text|text-muted|text-dim)\s*:\s*([^;]+);/g,
+      )) {
+        declarations.set(
+          match[0].split(":")[0].trim(),
+          match[1].replace(/\s+/g, " ").trim(),
+        );
+      }
+      const want = expected[context];
+      for (const [name, value] of Object.entries(want)) {
+        if (declarations.get(name) !== value) {
+          invalid.push(`${rule.selector}: ${name} = ${declarations.get(name)}`);
+        }
+      }
+      const dim = declarations.get("--surface-text-dim")?.replace(/\s+/g, "");
+      if (
+        dim !==
+        "color-mix(insrgb,var(--surface-text)48%,var(--surface-text-muted))"
+      ) {
+        invalid.push(`${rule.selector}: bad --surface-text-dim ${dim}`);
+      }
+    }
+    expect(invalid).toEqual([]);
+  });
+
+  it("keeps every built-in theme's text pairs at AA contrast", () => {
+    const failures: string[] = [];
+    for (const rule of rules) {
+      if (!/^\[data-theme="[^"]+"\]$/.test(rule.selector)) continue;
+      const tokens = themeBlock(rule.selector);
+      if (!tokens) continue;
+      const pairs: Array<[string, string, string]> = [
+        ["text-primary", "bg-primary", "primary"],
+        ["text-primary-muted", "bg-primary", "primary-muted"],
+        ["text-secondary", "bg-secondary", "secondary"],
+        ["text-secondary-muted", "bg-secondary", "secondary-muted"],
+      ];
+      for (const [textToken, bgToken, label] of pairs) {
+        const text = parseHex(tokens[textToken] ?? "");
+        const bg = parseHex(tokens[bgToken] ?? "");
+        if (!text || !bg) {
+          failures.push(`${rule.selector} ${label}: missing hex token`);
+          continue;
+        }
+        const ratio = contrastRatio(text as RGBA, bg as RGBA);
+        if (ratio < 4.5) {
+          failures.push(`${rule.selector} ${label}: ${ratio.toFixed(2)} < 4.5`);
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it("keeps the onboarding palette's text pairs at AA contrast", () => {
+    const tokens = themeBlock(".onboard-screen");
+    if (!tokens) throw new Error("onboarding palette missing");
+    const pairs: Array<[string, string]> = [
+      ["text-primary", "bg-primary"],
+      ["text-primary-muted", "bg-primary"],
+      ["text-secondary", "bg-secondary"],
+      ["text-secondary-muted", "bg-secondary"],
+    ];
+    for (const [textToken, bgToken] of pairs) {
+      const text = parseHex(tokens[textToken] ?? "");
+      const bg = parseHex(tokens[bgToken] ?? "");
+      if (!text || !bg) throw new Error(`missing ${textToken}/${bgToken}`);
+      expect(contrastRatio(text as RGBA, bg as RGBA)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
+  });
+});

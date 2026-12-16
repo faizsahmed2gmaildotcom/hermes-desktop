@@ -1642,7 +1642,7 @@ function Chat({
                   borderRadius: 6,
                   color: webPreviewVisible
                     ? "var(--accent-text)"
-                    : "var(--text-secondary)",
+                    : "var(--surface-text-dim)",
                   background: webPreviewVisible
                     ? "color-mix(in srgb, var(--accent-text) 10%, transparent)"
                     : "transparent",
