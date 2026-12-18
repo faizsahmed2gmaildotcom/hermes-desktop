@@ -193,6 +193,16 @@ describe("surface text tokens across the renderer", () => {
     expect(invalid).toEqual([]);
   });
 
+  it("applies the secondary text context to inherited sidebar text", () => {
+    for (const selector of [".sidebar", ".sidebar-session-menu"]) {
+      const rule = rules.find((candidate) => candidate.selector === selector);
+      expect(rule, selector).toBeDefined();
+      expect(rule?.body.replace(/\s+/g, " ")).toContain(
+        "color: var(--surface-text);",
+      );
+    }
+  });
+
   it("keeps every built-in theme's text pairs at AA contrast", () => {
     const failures: string[] = [];
     for (const rule of rules) {

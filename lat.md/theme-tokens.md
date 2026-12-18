@@ -22,6 +22,8 @@ Every rule that paints `background: var(--bg-primary)` or `background: var(--bg-
 
 `body` starts in the primary context. Secondary surfaces switch to the secondary pair; nested primary controls inside them reset to the primary pair. Descendants with no background of their own inherit the nearest surface context, so their `color` declarations use `var(--surface-text)`, `var(--surface-text-muted)`, or `var(--surface-text-dim)`.
 
+Context boundaries also declare `color: var(--surface-text)` on the element that owns the surface, so inherited text and `currentColor` icons consume that context rather than the computed color inherited from `body`.
+
 `bg-tertiary`, `bg-elevated`, `bg-hover`, `bg-active`, and `code-bg` are not context boundaries in this change; they inherit the enclosing primary/secondary context. Exception surfaces keep explicit tokens: user and agent bubbles, accent controls, status accents, syntax highlighting, media/3D/onboarding overlays, and the four tooltips that paint `bg-elevated`.
 
 [[src/renderer/src/theme/surface-text.test.ts]] scans every renderer stylesheet and TS/TSX module to enforce that retired token references are gone, raw text-token colours only appear in surface bundle declarations or the tooltip exceptions, every painted primary/secondary surface has a complete bundle, and all built-in and onboarding text pairs meet AA contrast.

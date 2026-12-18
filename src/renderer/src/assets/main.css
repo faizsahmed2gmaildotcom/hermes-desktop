@@ -2585,6 +2585,7 @@ body:has(.shell-vibrant),
 
   width: 250px;
   background: var(--bg-secondary);
+  color: var(--surface-text);
   border-right: none;
   display: flex;
   flex-direction: column;
@@ -3190,6 +3191,7 @@ body:has(.shell-vibrant),
   /* Light-based, stroke-free: depth from a frosted material, a top inset
      highlight, and layered ambient shadow — no hard 1px border. */
   background: color-mix(in srgb, var(--bg-secondary) 97%, transparent);
+  color: var(--surface-text);
   backdrop-filter: blur(30px) saturate(1.5);
   -webkit-backdrop-filter: blur(30px) saturate(1.5);
   box-shadow:
