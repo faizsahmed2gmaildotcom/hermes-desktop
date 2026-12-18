@@ -1,30 +1,52 @@
 // @ts-expect-error Node built-ins are available to Vitest, but intentionally
 // excluded from the renderer application's type environment.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 // @ts-expect-error See the Vitest-only Node import above.
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { contrastRatio, parseHex, type RGBA } from "./color";
 
 declare const __dirname: string;
 
-const css = readFileSync(join(__dirname, "../assets/main.css"), "utf8").replace(
-  /\/\*[\s\S]*?\*\//g,
-  "",
-);
+const rendererRoot = join(__dirname, "..");
+
+function collectFiles(directory: string, extensions: string[]): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectFiles(path, extensions));
+    } else if (extensions.some((extension) => entry.name.endsWith(extension))) {
+      files.push(path);
+    }
+  }
+  return files;
+}
+
+const displayPath = (file: string): string => relative(rendererRoot, file);
+const cssFiles = collectFiles(rendererRoot, [".css"]).sort();
+const sourceFiles = collectFiles(rendererRoot, [".ts", ".tsx"])
+  .filter((file) => !file.includes(".test."))
+  .sort();
 
 interface Rule {
   selector: string;
   body: string;
+  file: string;
 }
 
+const cssTexts = new Map<string, string>();
 const rules: Rule[] = [];
-for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-  const selector = match[1].trim().replace(/\s+/g, " ");
-  const body = match[2];
-  if (selector.startsWith("@")) continue;
-  if (/^(from|to|\d+(?:\.\d+)?%)$/.test(selector)) continue;
-  rules.push({ selector, body });
+for (const file of cssFiles) {
+  const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  cssTexts.set(file, css);
+  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selector = match[1].trim().replace(/\s+/g, " ");
+    const body = match[2];
+    if (selector.startsWith("@")) continue;
+    if (/^(from|to|\d+(?:\.\d+)?%)$/.test(selector)) continue;
+    rules.push({ selector, body, file });
+  }
 }
 
 function backgroundValues(body: string): string[] {
@@ -66,25 +88,53 @@ function themeBlock(selector: string): Record<string, string> | null {
   return tokens;
 }
 
-describe("surface text tokens in main.css", () => {
+const tooltipTextSelectors = [
+  ".gateway-toggle-wrapper[data-tooltip]::before",
+  ".kanban-card-action[data-tooltip]::after, .kanban-header .btn[data-tooltip]::after, .kanban-board-chip-add[data-tooltip]::after",
+  ".schedules-action-btn[data-tooltip]::after",
+  ".sidebar-footer-action[data-tooltip]::after",
+];
+
+const rawTextToken =
+  /var\(--text-(?:primary|primary-muted|secondary|secondary-muted|muted)\)/g;
+const bundleDeclaration =
+  /--surface-text\s*:\s*var\(--text-(?:primary|secondary)\)\s*;|--surface-text-muted\s*:\s*var\(--text-(?:primary|secondary)-muted\)\s*;/g;
+
+describe("surface text tokens across the renderer", () => {
   it("retires the old muted token", () => {
-    expect(css).not.toMatch(/var\(--text-muted\)/);
+    const retired = /(?<![\w-])--text-muted(?![\w-])/;
+    const offenders: string[] = [];
+    for (const [file, css] of cssTexts) {
+      if (retired.test(css)) offenders.push(displayPath(file));
+    }
+    for (const file of sourceFiles) {
+      if (retired.test(readFileSync(file, "utf8"))) {
+        offenders.push(displayPath(file));
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 
-  it("only uses raw primary text on the four tooltip exceptions", () => {
-    const rawColorRules = rules
-      .filter((rule) =>
-        /(?<![a-z-])color\s*:\s*[^;]*var\(--text-/.test(rule.body),
-      )
-      .map((rule) => rule.selector);
-    expect(rawColorRules.sort()).toEqual(
-      [
-        ".gateway-toggle-wrapper[data-tooltip]::before",
-        ".kanban-card-action[data-tooltip]::after, .kanban-header .btn[data-tooltip]::after, .kanban-board-chip-add[data-tooltip]::after",
-        ".schedules-action-btn[data-tooltip]::after",
-        ".sidebar-footer-action[data-tooltip]::after",
-      ].sort(),
-    );
+  it("only uses raw text tokens in surface bundles and tooltip exceptions", () => {
+    const offenders: string[] = [];
+    for (const rule of rules) {
+      let body = rule.body.replace(bundleDeclaration, "");
+      if (tooltipTextSelectors.includes(rule.selector)) {
+        body = body.replace(/color\s*:\s*var\(--text-primary\)\s*;/g, "");
+      }
+      for (const match of body.matchAll(rawTextToken)) {
+        offenders.push(
+          `${displayPath(rule.file)} ${rule.selector}: ${match[0]}`,
+        );
+      }
+    }
+    for (const file of sourceFiles) {
+      const source = readFileSync(file, "utf8");
+      for (const match of source.matchAll(rawTextToken)) {
+        offenders.push(`${displayPath(file)}: ${match[0]}`);
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 
   it("declares the matching context bundle on every primary/secondary surface", () => {
@@ -109,7 +159,7 @@ describe("surface text tokens in main.css", () => {
       if (!context && !hasAnySurfaceVar) continue;
       if (!context) {
         invalid.push(
-          `${rule.selector}: declares surface vars without a surface`,
+          `${displayPath(rule.file)} ${rule.selector}: declares surface vars without a surface`,
         );
         continue;
       }
@@ -125,7 +175,9 @@ describe("surface text tokens in main.css", () => {
       const want = expected[context];
       for (const [name, value] of Object.entries(want)) {
         if (declarations.get(name) !== value) {
-          invalid.push(`${rule.selector}: ${name} = ${declarations.get(name)}`);
+          invalid.push(
+            `${displayPath(rule.file)} ${rule.selector}: ${name} = ${declarations.get(name)}`,
+          );
         }
       }
       const dim = declarations.get("--surface-text-dim")?.replace(/\s+/g, "");
@@ -133,7 +185,9 @@ describe("surface text tokens in main.css", () => {
         dim !==
         "color-mix(insrgb,var(--surface-text)48%,var(--surface-text-muted))"
       ) {
-        invalid.push(`${rule.selector}: bad --surface-text-dim ${dim}`);
+        invalid.push(
+          `${displayPath(rule.file)} ${rule.selector}: bad --surface-text-dim ${dim}`,
+        );
       }
     }
     expect(invalid).toEqual([]);

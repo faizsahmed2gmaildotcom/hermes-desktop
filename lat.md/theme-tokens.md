@@ -24,4 +24,4 @@ Every rule that paints `background: var(--bg-primary)` or `background: var(--bg-
 
 `bg-tertiary`, `bg-elevated`, `bg-hover`, `bg-active`, and `code-bg` are not context boundaries in this change; they inherit the enclosing primary/secondary context. Exception surfaces keep explicit tokens: user and agent bubbles, accent controls, status accents, syntax highlighting, media/3D/onboarding overlays, and the four tooltips that paint `bg-elevated`.
 
-[[src/renderer/src/theme/surface-text.test.ts]] enforces that retired token references are gone, raw text-token colours only appear on the tooltip exceptions, every painted surface has a complete bundle, and all built-in and onboarding text pairs meet AA contrast.
+[[src/renderer/src/theme/surface-text.test.ts]] scans every renderer stylesheet and TS/TSX module to enforce that retired token references are gone, raw text-token colours only appear in surface bundle declarations or the tooltip exceptions, every painted primary/secondary surface has a complete bundle, and all built-in and onboarding text pairs meet AA contrast.
