@@ -137,15 +137,31 @@ describe("surface text tokens across the renderer", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("retires the bg-hover token", () => {
+    const retired = /(?<![\w-])--bg-hover(?![\w-])/;
+    const offenders: string[] = [];
+    for (const [file, css] of cssTexts) {
+      if (retired.test(css)) offenders.push(displayPath(file));
+    }
+    for (const file of sourceFiles) {
+      if (retired.test(readFileSync(file, "utf8"))) {
+        offenders.push(displayPath(file));
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it("declares the matching context bundle on every primary/secondary surface", () => {
     const expected = {
       primary: {
         "--surface-bg": "var(--bg-primary)",
+        "--surface-hover": "var(--primary-hover)",
         "--surface-text": "var(--text-primary)",
         "--surface-text-muted": "var(--text-primary-muted)",
       },
       secondary: {
         "--surface-bg": "var(--bg-secondary)",
+        "--surface-hover": "var(--secondary-hover)",
         "--surface-text": "var(--text-secondary)",
         "--surface-text-muted": "var(--text-secondary-muted)",
       },
@@ -155,7 +171,7 @@ describe("surface text tokens across the renderer", () => {
       if (rule.selector.startsWith("[data-theme=")) continue;
       const context = paintContext(rule.body);
       const hasAnySurfaceVar =
-        /--surface-(?:bg|text|text-muted|text-dim)\s*:/.test(rule.body);
+        /--surface-(?:bg|text|text-muted|text-dim|hover)\s*:/.test(rule.body);
       if (!context && !hasAnySurfaceVar) continue;
       if (!context) {
         invalid.push(
@@ -165,7 +181,7 @@ describe("surface text tokens across the renderer", () => {
       }
       const declarations = new Map<string, string>();
       for (const match of rule.body.matchAll(
-        /--surface-(?:bg|text|text-muted|text-dim)\s*:\s*([^;]+);/g,
+        /--surface-(?:bg|text|text-muted|text-dim|hover)\s*:\s*([^;]+);/g,
       )) {
         declarations.set(
           match[0].split(":")[0].trim(),
@@ -199,6 +215,35 @@ describe("surface text tokens across the renderer", () => {
       expect(rule, selector).toBeDefined();
       expect(rule?.body.replace(/\s+/g, " ")).toContain(
         "color: var(--surface-text);",
+      );
+    }
+  });
+
+  it("pairs accent text with the sidebar's secondary surface", () => {
+    const declaration =
+      "--surface-accent-text: color-mix( in srgb, " +
+      "var(--accent) 65%, var(--surface-text) );";
+    for (const selector of [".sidebar", ".sidebar-session-menu"]) {
+      const rule = rules.find((candidate) => candidate.selector === selector);
+      expect(rule, selector).toBeDefined();
+      expect(rule?.body.replace(/\s+/g, " ")).toContain(declaration);
+    }
+    const accentRules = [
+      ".schedule-inbox-unread-count",
+      ".sidebar-nav-item.active",
+      ".sidebar-recent-session-dot--active",
+      ".sidebar-recent-session-dot--loading",
+      ".sidebar-recent-session.active",
+      ".sidebar-session-menu-item.active-project",
+      ".sidebar-session-menu-item.active-project svg",
+      ".sidebar-session-menu-check",
+      ".sidebar-footer-action.active",
+    ];
+    for (const selector of accentRules) {
+      const rule = rules.find((candidate) => candidate.selector === selector);
+      expect(rule, selector).toBeDefined();
+      expect(rule?.body.replace(/\s+/g, " "), selector).toMatch(
+        /color:\s*var\(--surface-accent-text/,
       );
     }
   });

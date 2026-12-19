@@ -26,6 +26,7 @@
 .world-location-status,
 .world-pin-status {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -111,7 +112,7 @@
 }
 
 .world-agent-switcher .select-menu-option-action:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -236,7 +237,7 @@
 }
 
 .world-map-navigation .t-tt-trigger:enabled:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   cursor: pointer;
 }
 
@@ -320,6 +321,7 @@
 
 .world-density {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -380,6 +382,7 @@
 
 .world-attribution summary {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -407,6 +410,7 @@
 
 .world-attribution-credits {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -443,6 +447,7 @@
 
 .world-access {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -462,6 +467,7 @@
 
 .world-access-card {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -497,6 +503,7 @@
 
 .world-agents-panel {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -550,6 +557,7 @@
 .world-access-card button,
 .world-agents-panel button {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -582,7 +590,7 @@
 }
 
 .world-access-card button:enabled:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .world-agents-panel button {
@@ -725,6 +733,7 @@
 
 .world-agent-sources button {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -744,7 +753,7 @@
 
 .world-agent-manager .world-quiet-button:enabled:hover,
 .world-agent-sources button:enabled:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .world-agent-sources button[aria-pressed="true"] {
@@ -790,6 +799,7 @@
 
 .world-agent-manager .world-agent-share:disabled {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -1099,7 +1109,7 @@
 }
 
 .world-connections-panel button:enabled:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .world-connections-panel .world-connection-find:enabled:hover {

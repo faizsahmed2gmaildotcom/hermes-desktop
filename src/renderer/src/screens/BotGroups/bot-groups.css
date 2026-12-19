@@ -14,6 +14,7 @@
 }
 .bot-groups button {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -33,7 +34,7 @@
 }
 .bot-groups button:hover,
 .bot-groups button[aria-pressed="true"] {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 .bot-groups button:disabled {
   opacity: 0.5;
@@ -143,6 +144,7 @@
 .bot-groups input:not([type="checkbox"]),
 .bot-groups textarea {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(

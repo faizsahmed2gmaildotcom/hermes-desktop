@@ -1,5 +1,5 @@
 /**
- * The 32 editable theme tokens and the derivation graph behind Auto-set.
+ * The 33 editable theme tokens and the derivation graph behind Auto-set.
  *
  * Text tokens are paired with a surface: `text-primary` and its muted level
  * belong to `bg-primary`; `text-secondary` and its muted level belong to
@@ -26,7 +26,8 @@ export const THEME_TOKENS = [
   "bg-secondary",
   "bg-tertiary",
   "bg-elevated",
-  "bg-hover",
+  "primary-hover",
+  "secondary-hover",
   "bg-active",
   "accent",
   "accent-hover",
@@ -63,7 +64,8 @@ export const TOKEN_LABELS: Record<ThemeToken, string> = {
   "bg-secondary": "Secondary background",
   "bg-tertiary": "Tertiary background",
   "bg-elevated": "Elevated background",
-  "bg-hover": "Hover background",
+  "primary-hover": "Primary hover background",
+  "secondary-hover": "Secondary hover background",
   "bg-active": "Active background",
   accent: "Accent",
   "accent-hover": "Accent hover",
@@ -284,8 +286,10 @@ function derive(token: ThemeToken, resolve: (token: ThemeToken) => RGBA): RGBA {
       return mix(resolve("bg-primary"), resolve("text-primary"), 0.07);
     case "bg-elevated":
       return resolve("bg-tertiary");
-    case "bg-hover":
+    case "primary-hover":
       return mix(resolve("bg-primary"), resolve("text-primary"), 0.1);
+    case "secondary-hover":
+      return mix(resolve("bg-secondary"), resolve("text-secondary"), 0.1);
     case "bg-active":
       return mix(resolve("bg-primary"), resolve("text-primary"), 0.14);
     case "code-bg":

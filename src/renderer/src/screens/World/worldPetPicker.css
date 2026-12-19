@@ -24,6 +24,7 @@
 
 .world-pet-library {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -86,6 +87,7 @@
 
 .world-pet-library-search input {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -164,7 +166,7 @@
 
 .world-pet-library-results button:hover,
 .world-pet-library-bundled button[aria-pressed="true"] {
-  background: var(--bg-active);
+  background: var(--surface-hover);
 }
 
 .world-pet-library-results button[aria-pressed="true"] {

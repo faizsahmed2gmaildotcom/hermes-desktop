@@ -11,7 +11,8 @@
   --bg-secondary: #171717;
   --bg-tertiary: #2f2f2f;
   --bg-elevated: #303030;
-  --bg-hover: #3a3a3a;
+  --primary-hover: #3a3a3a;
+  --secondary-hover: #2f2f2f;
   --bg-active: #424242;
   --accent: #003f7a;
   --accent-hover: #0055a4;
@@ -47,7 +48,8 @@
   --bg-secondary: #f8f8f8;
   --bg-tertiary: #f0f0f0;
   --bg-elevated: #e8e8e8;
-  --bg-hover: #ebebeb;
+  --primary-hover: #ebebeb;
+  --secondary-hover: #f0f0f0;
   --bg-active: #e0e0e0;
   --accent: #003f7a;
   --accent-hover: #002d58;
@@ -83,7 +85,8 @@
   --bg-secondary: #21222c;
   --bg-tertiary: #343746;
   --bg-elevated: #343746;
-  --bg-hover: #44475a;
+  --primary-hover: #44475a;
+  --secondary-hover: #343746;
   --bg-active: #4d5066;
   --accent: #bd93f9;
   --accent-hover: #caa9fa;
@@ -119,7 +122,8 @@
   --bg-secondary: #272c36;
   --bg-tertiary: #3b4252;
   --bg-elevated: #3b4252;
-  --bg-hover: #434c5e;
+  --primary-hover: #434c5e;
+  --secondary-hover: #3b4252;
   --bg-active: #4c566a;
   --accent: #88c0d0;
   --accent-hover: #8fbcbb;
@@ -155,7 +159,8 @@
   --bg-secondary: #21252b;
   --bg-tertiary: #2c313a;
   --bg-elevated: #2c313a;
-  --bg-hover: #2f3540;
+  --primary-hover: #2f3540;
+  --secondary-hover: #2c313a;
   --bg-active: #3e4451;
   --accent: #61afef;
   --accent-hover: #74b9f1;
@@ -191,7 +196,8 @@
   --bg-secondary: #010409;
   --bg-tertiary: #161b22;
   --bg-elevated: #161b22;
-  --bg-hover: #1f242c;
+  --primary-hover: #1f242c;
+  --secondary-hover: #161b22;
   --bg-active: #21262d;
   --accent: #1f6feb;
   --accent-hover: #388bfd;
@@ -227,7 +233,8 @@
   --bg-secondary: #1e1f1c;
   --bg-tertiary: #2d2e28;
   --bg-elevated: #34352f;
-  --bg-hover: #3e3d32;
+  --primary-hover: #3e3d32;
+  --secondary-hover: #2d2e28;
   --bg-active: #49483e;
   --accent: #66d9ef;
   --accent-hover: #7ee0f2;
@@ -263,7 +270,8 @@
   --bg-secondary: #00252e;
   --bg-tertiary: #073642;
   --bg-elevated: #073642;
-  --bg-hover: #0a4250;
+  --primary-hover: #0a4250;
+  --secondary-hover: #073642;
   --bg-active: #0e4b5a;
   --accent: #268bd2;
   --accent-hover: #3a9bdc;
@@ -299,7 +307,8 @@
   --bg-secondary: #1d2021;
   --bg-tertiary: #3c3836;
   --bg-elevated: #3c3836;
-  --bg-hover: #504945;
+  --primary-hover: #504945;
+  --secondary-hover: #3c3836;
   --bg-active: #665c54;
   --accent: #83a598;
   --accent-hover: #8ec07c;
@@ -335,7 +344,8 @@
   --bg-secondary: #16161e;
   --bg-tertiary: #1f2335;
   --bg-elevated: #1f2335;
-  --bg-hover: #292e42;
+  --primary-hover: #292e42;
+  --secondary-hover: #1f2335;
   --bg-active: #343b58;
   --accent: #7aa2f7;
   --accent-hover: #89b4fa;
@@ -371,7 +381,8 @@
   --bg-secondary: #f6f8fa;
   --bg-tertiary: #eaeef2;
   --bg-elevated: #eaeef2;
-  --bg-hover: #eef1f4;
+  --primary-hover: #eef1f4;
+  --secondary-hover: #eaeef2;
   --bg-active: #e1e5ea;
   --accent: #0969da;
   --accent-hover: #0860c9;
@@ -407,7 +418,8 @@
   --bg-secondary: #f4eeda;
   --bg-tertiary: #eee8d5;
   --bg-elevated: #eee8d5;
-  --bg-hover: #e7e0c9;
+  --primary-hover: #e7e0c9;
+  --secondary-hover: #eee8d5;
   --bg-active: #ddd6be;
   --accent: #268bd2;
   --accent-hover: #1d6fa5;
@@ -542,6 +554,7 @@ html[data-radius="none"] {
 /* ----- Body ----- */
 body {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -593,6 +606,7 @@ body {
 /* Keep transient feedback below the draggable tab strip, clear of the composer. */
 .app-toast {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -673,7 +687,7 @@ body {
 }
 .app-toast-dismiss:is(:hover, :focus-visible) {
   color: var(--surface-text);
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 @keyframes toast-arrive {
   from {
@@ -690,6 +704,7 @@ body {
 
 .app {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -720,6 +735,7 @@ body:has(.shell-vibrant),
 }
 .app.shell-vibrant .content {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -737,6 +753,7 @@ body:has(.shell-vibrant),
 }
 .app.shell-vibrant .sidebar {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -749,6 +766,7 @@ body:has(.shell-vibrant),
 }
 .app.shell-vibrant .status-bar {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -822,7 +840,7 @@ body:has(.shell-vibrant),
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .btn-sm {
@@ -854,7 +872,7 @@ body:has(.shell-vibrant),
 
 .btn-ghost:hover {
   color: var(--surface-text);
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 .btn:disabled {
@@ -864,6 +882,7 @@ body:has(.shell-vibrant),
 
 .input {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -896,6 +915,7 @@ body:has(.shell-vibrant),
 /* ----- Loading ----- */
 .loading-screen {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -968,6 +988,7 @@ body:has(.shell-vibrant),
 
 .onboard-screen {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -981,7 +1002,8 @@ body:has(.shell-vibrant),
   --bg-secondary: #141824;
   --bg-tertiary: #1b2030;
   --bg-elevated: #202638;
-  --bg-hover: #252c40;
+  --primary-hover: #252c40;
+  --secondary-hover: #1b2030;
   --bg-active: #2d354c;
   --text-primary: #eef0f6;
   --text-primary-muted: #7f879d;
@@ -1799,6 +1821,7 @@ body:has(.shell-vibrant),
 
 .welcome-terminal-box {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -1841,6 +1864,7 @@ body:has(.shell-vibrant),
 
 .welcome-remote-card {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -1875,6 +1899,7 @@ body:has(.shell-vibrant),
 
 .welcome-remote-input {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -1979,6 +2004,7 @@ body:has(.shell-vibrant),
 
 .install-log {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -2046,6 +2072,7 @@ body:has(.shell-vibrant),
 
 .install-confirm-path {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -2163,6 +2190,7 @@ body:has(.shell-vibrant),
 
 .setup-panel {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -2206,6 +2234,7 @@ body:has(.shell-vibrant),
 
 .setup-provider-card {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -2231,7 +2260,7 @@ body:has(.shell-vibrant),
 
 .setup-provider-card:hover {
   border-color: var(--border-bright);
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   transform: translateY(-1px);
 }
 
@@ -2402,6 +2431,7 @@ body:has(.shell-vibrant),
 
 .setup-local-preset {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -2498,6 +2528,7 @@ body:has(.shell-vibrant),
    count that were otherwise hidden, plus real keyboard hints. */
 .status-bar {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -2575,12 +2606,21 @@ body:has(.shell-vibrant),
 
 .sidebar {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
     in srgb,
     var(--surface-text) 48%,
     var(--surface-text-muted)
+  );
+
+  /* Accent foreground paired with this surface, so it follows bg-secondary
+     instead of the primary-calibrated --accent-text. */
+  --surface-accent-text: color-mix(
+    in srgb,
+    var(--accent) 65%,
+    var(--surface-text)
   );
 
   width: 250px;
@@ -2647,7 +2687,7 @@ body:has(.shell-vibrant),
 }
 
 .sidebar-collapse-toggle:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -2781,18 +2821,18 @@ body:has(.shell-vibrant),
 
 .schedule-inbox-unread-count {
   margin-inline-start: auto;
-  color: var(--accent-text);
+  color: var(--surface-accent-text, var(--accent-text));
   font-variant-numeric: tabular-nums;
 }
 
 .sidebar-nav-item:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
 .sidebar-nav-item.active {
   background: var(--accent-subtle);
-  color: var(--accent-text);
+  color: var(--surface-accent-text, var(--accent-text));
 }
 
 .sidebar-nav-item svg {
@@ -2995,7 +3035,7 @@ body:has(.shell-vibrant),
 }
 
 .sidebar-recent-project-heading:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 .sidebar-recent-project-heading svg {
@@ -3045,28 +3085,28 @@ body:has(.shell-vibrant),
 }
 
 .sidebar-recent-session-dot--active {
-  color: var(--accent-text, var(--accent));
+  color: var(--surface-accent-text, var(--accent));
 }
 
 .sidebar-recent-session-dot--loading {
-  color: var(--accent-text, var(--accent));
+  color: var(--surface-accent-text, var(--accent));
   animation: spin 0.8s linear infinite;
 }
 
 .sidebar-recent-session:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
 .sidebar-recent-session:focus-visible {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
 .sidebar-recent-session.active {
   /* Active state is shown by the bullet + text color only — no filled
      background (keeps the list visually quiet). */
-  color: var(--accent-text);
+  color: var(--surface-accent-text, var(--accent-text));
 }
 
 .sidebar-recent-session-title {
@@ -3131,7 +3171,7 @@ body:has(.shell-vibrant),
 }
 
 .sidebar-recent-session-options:hover {
-  background: var(--bg-elevated);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -3152,6 +3192,7 @@ body:has(.shell-vibrant),
 
 .sidebar-recent-session-rename {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -3174,12 +3215,18 @@ body:has(.shell-vibrant),
 /* ── Floating session context menu (portal to body) ── */
 .sidebar-session-menu {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
     in srgb,
     var(--surface-text) 48%,
     var(--surface-text-muted)
+  );
+  --surface-accent-text: color-mix(
+    in srgb,
+    var(--accent) 65%,
+    var(--surface-text)
   );
 
   position: fixed;
@@ -3246,11 +3293,11 @@ body:has(.shell-vibrant),
 /* Active "Move to project" location: a soft accent fill, not a stroke. */
 .sidebar-session-menu-item.active-project {
   background: var(--accent-subtle);
-  color: var(--accent-text);
+  color: var(--surface-accent-text, var(--accent-text));
 }
 
 .sidebar-session-menu-item.active-project svg {
-  color: var(--accent-text);
+  color: var(--surface-accent-text, var(--accent-text));
 }
 
 .sidebar-session-menu-item svg {
@@ -3267,12 +3314,12 @@ body:has(.shell-vibrant),
 }
 
 .sidebar-session-menu-item:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 .sidebar-session-menu-item:focus-visible,
 .sidebar-session-menu-back:focus-visible {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -3339,7 +3386,7 @@ body:has(.shell-vibrant),
 .sidebar-session-menu-check {
   flex: 0 0 auto !important;
   margin-left: auto;
-  color: var(--accent-text, var(--accent)) !important;
+  color: var(--surface-accent-text, var(--accent-text)) !important;
 }
 
 .sidebar-session-menu-empty {
@@ -3361,6 +3408,7 @@ body:has(.shell-vibrant),
 
 .sidebar-session-delete-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -3415,6 +3463,7 @@ body:has(.shell-vibrant),
    .models-modal-overlay for the backdrop; sized to 80% of the viewport. */
 .sessions-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -3458,6 +3507,7 @@ body:has(.shell-vibrant),
 /* ── Active sessions bar (concurrent / multi-agent runs) ── */
 .active-sessions-bar {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -3540,6 +3590,7 @@ body:has(.shell-vibrant),
 
 .active-session-chip.active {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -3615,7 +3666,7 @@ body:has(.shell-vibrant),
 }
 .active-session-chip-close:hover {
   opacity: 1;
-  background: var(--bg-elevated);
+  background: var(--surface-hover);
 }
 
 /* Browser-style new-tab button at the end of the strip. Sits above the drag
@@ -3641,7 +3692,7 @@ body:has(.shell-vibrant),
     color var(--transition);
 }
 .active-session-new:hover {
-  background: var(--bg-elevated);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -3684,13 +3735,13 @@ body:has(.shell-vibrant),
 }
 
 .sidebar-footer-action:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
 .sidebar-footer-action.active {
   background: var(--accent-subtle);
-  color: var(--accent-text);
+  color: var(--surface-accent-text, var(--accent-text));
 }
 
 .sidebar-footer-action svg {
@@ -3789,7 +3840,7 @@ body:has(.shell-vibrant),
   transition: all var(--transition);
 }
 .profile-switch-btn:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -3807,6 +3858,7 @@ body:has(.shell-vibrant),
 }
 .profile-switch-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -3941,7 +3993,7 @@ body:has(.shell-vibrant),
 
 .profile-switcher-trigger:hover,
 .profile-switcher-trigger.open {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -3975,6 +4027,7 @@ body:has(.shell-vibrant),
 /* Popover menu, anchored above the trigger. */
 .profile-menu {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -4031,7 +4084,7 @@ body:has(.shell-vibrant),
 }
 
 .profile-menu-active-section:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 .profile-menu-avatar {
@@ -4097,7 +4150,7 @@ body:has(.shell-vibrant),
    profile keeps its accent fill and wins when it is also highlighted. */
 .profile-menu-item:hover,
 .profile-menu-item.highlighted {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 .profile-menu-item.active,
@@ -4182,7 +4235,7 @@ body:has(.shell-vibrant),
 }
 
 .profile-menu-manage:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -4319,6 +4372,7 @@ body:has(.shell-vibrant),
 /* Worktree panel - file explorer on the right */
 .worktree-panel {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -4434,7 +4488,7 @@ body:has(.shell-vibrant),
 }
 
 .worktree-row:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .worktree-chevron {
@@ -4873,6 +4927,7 @@ body:has(.shell-vibrant),
 
 .folder-picker-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -4933,6 +4988,7 @@ body:has(.shell-vibrant),
 
 .folder-picker-input {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -4974,7 +5030,7 @@ body:has(.shell-vibrant),
 
 .folder-picker-icon-btn:hover:not(:disabled),
 .folder-picker-icon-btn:focus-visible {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
   outline: none;
 }
@@ -5016,7 +5072,7 @@ body:has(.shell-vibrant),
 
 .folder-picker-crumb:hover,
 .folder-picker-crumb:focus-visible {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
   outline: none;
 }
@@ -5060,7 +5116,7 @@ body:has(.shell-vibrant),
 .folder-picker-row:hover,
 .folder-picker-row:focus-visible,
 .folder-picker-row-active {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   outline: none;
 }
 
@@ -5165,6 +5221,7 @@ body:has(.shell-vibrant),
 .chat-attach-dropdown,
 .chat-reasoning-dropdown {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -5381,6 +5438,7 @@ body:has(.shell-vibrant),
 
 .chat-jump-latest {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -5411,6 +5469,7 @@ body:has(.shell-vibrant),
 
 .chat-transcript-earlier-btn {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -5430,7 +5489,7 @@ body:has(.shell-vibrant),
 }
 
 .chat-transcript-earlier-btn:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -5509,6 +5568,7 @@ body:has(.shell-vibrant),
 
 .chat-suggestion {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -5541,7 +5601,7 @@ body:has(.shell-vibrant),
 }
 
 .chat-suggestion:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
   box-shadow: inset 0 0 0 1px var(--border-bright);
 }
@@ -5777,7 +5837,7 @@ body:has(.shell-vibrant),
 
 .chat-bubble-copy:hover,
 .chat-bubble-speech:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
   border-color: var(--border-focus, var(--accent));
 }
@@ -5871,7 +5931,7 @@ body:has(.shell-vibrant),
 }
 
 .chat-code-expand-btn:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .chat-code-header {
@@ -5984,7 +6044,7 @@ body:has(.shell-vibrant),
 }
 
 .chat-deny:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 /* Inline clarify card — a mid-turn question rendered in the transcript. */
@@ -6034,6 +6094,7 @@ body:has(.shell-vibrant),
 
 .chat-clarify-choice {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -6056,7 +6117,7 @@ body:has(.shell-vibrant),
 
 .chat-clarify-choice:hover {
   border-color: var(--accent, #2563eb);
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .chat-clarify-choice:disabled {
@@ -6072,6 +6133,7 @@ body:has(.shell-vibrant),
 
 .chat-clarify-textarea {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -6134,6 +6196,7 @@ body:has(.shell-vibrant),
 
 .chat-clarify-answer {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -6168,6 +6231,7 @@ body:has(.shell-vibrant),
 
 .chat-approval-command {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -6473,7 +6537,7 @@ body:has(.shell-vibrant),
 
 .chat-queue-remove:hover {
   color: var(--surface-text);
-  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
+  background: var(--surface-hover);
 }
 
 /* Input area */
@@ -6660,6 +6724,7 @@ body:has(.shell-vibrant),
 
 .subagent-steer-input {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -6698,7 +6763,7 @@ body:has(.shell-vibrant),
 
 .subagent-control-btn:hover:not(:disabled) {
   color: var(--surface-text);
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .subagent-control-btn:disabled {
@@ -6757,6 +6822,7 @@ body:has(.shell-vibrant),
 
 .chat-input-wrapper {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -6883,7 +6949,7 @@ body:has(.shell-vibrant),
   width: 34px;
   height: 34px;
   border-radius: var(--radius-sm);
-  background: var(--bg-hover);
+  background: var(--bg-tertiary);
   border: none;
   cursor: pointer;
   display: flex;
@@ -6895,7 +6961,7 @@ body:has(.shell-vibrant),
 }
 
 .chat-btw-btn:hover {
-  background: var(--bg-active);
+  background: var(--surface-hover);
 }
 
 /* ── Attachments ────────────────────────────────────── */
@@ -6919,7 +6985,7 @@ body:has(.shell-vibrant),
 
 .chat-attach-btn:hover:not(:disabled),
 .chat-attach-btn[aria-expanded="true"] {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -6947,7 +7013,7 @@ body:has(.shell-vibrant),
 }
 
 .chat-mic-btn:hover:not(:disabled) {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -7039,7 +7105,7 @@ body:has(.shell-vibrant),
 
 .chat-ctx-bar {
   height: 7px;
-  background: var(--bg-hover);
+  background: var(--bg-tertiary);
   margin: 10px 0 8px;
   border-radius: 999px;
   overflow: hidden;
@@ -7078,6 +7144,7 @@ body:has(.shell-vibrant),
 
 .chat-attachment-strip {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -7110,6 +7177,7 @@ body:has(.shell-vibrant),
  * has flagged a specific issue. */
 .chat-readiness-banner {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -7167,6 +7235,7 @@ body:has(.shell-vibrant),
 
 .config-health-banner-info {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -7227,6 +7296,7 @@ body:has(.shell-vibrant),
 
 .diagnose-rerun-btn {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -7273,6 +7343,7 @@ body:has(.shell-vibrant),
 
 .diagnose-issue {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -7420,6 +7491,7 @@ body:has(.shell-vibrant),
 
 .attachment-chip {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -7474,6 +7546,7 @@ body:has(.shell-vibrant),
 
 .attachment-chip-remove {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -7627,6 +7700,7 @@ body:has(.shell-vibrant),
 
 .slash-menu {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -7727,7 +7801,7 @@ body:has(.shell-vibrant),
 
 .slash-menu-item:hover,
 .slash-menu-item-active {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .slash-menu-item-icon {
@@ -7746,7 +7820,7 @@ body:has(.shell-vibrant),
 .slash-menu-item:hover .slash-menu-item-icon,
 .slash-menu-item-active .slash-menu-item-icon {
   color: var(--accent-text, var(--surface-text));
-  background: color-mix(in srgb, var(--accent) 18%, var(--bg-tertiary));
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface-hover));
 }
 
 .slash-menu-item-name {
@@ -8284,7 +8358,7 @@ body:has(.shell-vibrant),
 .chat-meta-chip:hover,
 .chat-meta-chip--active {
   color: var(--surface-text-dim);
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .chat-attach-menu {
@@ -8356,7 +8430,7 @@ body:has(.shell-vibrant),
 }
 
 .chat-attach-dropdown button:enabled:is(:hover, :focus-visible) {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .chat-attach-dropdown button:disabled {
@@ -8421,7 +8495,7 @@ body:has(.shell-vibrant),
 .chat-meta-chip-icon:hover,
 .chat-meta-chip-icon--active {
   color: var(--surface-text-dim);
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .chat-model-trigger {
@@ -8440,7 +8514,7 @@ body:has(.shell-vibrant),
 
 .chat-model-trigger:hover {
   color: var(--surface-text-dim);
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .chat-model-name {
@@ -8464,6 +8538,7 @@ body:has(.shell-vibrant),
 
 .chat-model-dropdown {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -8541,7 +8616,7 @@ body:has(.shell-vibrant),
 .chat-reasoning-trigger:hover,
 .chat-reasoning-trigger[aria-expanded="true"] {
   color: var(--surface-text-dim);
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .chat-reasoning-name {
@@ -8638,7 +8713,7 @@ body:has(.shell-vibrant),
   flex: 1;
   height: var(--rail-height);
   border-radius: 999px;
-  background: var(--bg-hover);
+  background: var(--bg-tertiary);
   box-shadow: inset 0 0 0 1px var(--border);
   pointer-events: none;
 }
@@ -8796,7 +8871,7 @@ body:has(.shell-vibrant),
 }
 
 .chat-model-option:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .chat-model-option.active {
@@ -8824,6 +8899,7 @@ body:has(.shell-vibrant),
 .chat-model-search-input,
 .chat-model-custom-input {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -8934,10 +9010,10 @@ body:has(.shell-vibrant),
   transition: background var(--transition);
 }
 .chat-model-rail-item:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 .chat-model-rail-item.active {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 .chat-model-rail-item .brand-logo {
@@ -8989,7 +9065,7 @@ body:has(.shell-vibrant),
   transition: background var(--transition);
 }
 .chat-model-row:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 .chat-model-row.active,
 .chat-model-row.active:hover {
@@ -9030,6 +9106,7 @@ body:has(.shell-vibrant),
 }
 .chat-model-configure {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -9055,7 +9132,7 @@ body:has(.shell-vibrant),
     color var(--transition);
 }
 .chat-model-configure:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -9263,6 +9340,7 @@ body:has(.shell-vibrant),
 
 .settings-transport-status code {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -9297,6 +9375,7 @@ body:has(.shell-vibrant),
 
 .ssh-docker-container-option {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -9533,6 +9612,7 @@ body:has(.shell-vibrant),
 }
 .provider-picker-item {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -9709,7 +9789,7 @@ body:has(.shell-vibrant),
   background: var(--bg-elevated);
 }
 .provider-key-field:focus-within {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 .provider-key-input,
 .provider-key-masked {
@@ -9853,10 +9933,10 @@ body:has(.shell-vibrant),
   width: 100%;
 }
 .logo-select-option:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 .logo-select-option.active {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   font-weight: 600;
 }
 
@@ -9902,7 +9982,7 @@ body:has(.shell-vibrant),
 .model-select-modal .logo-select.open .logo-select-trigger,
 .model-select-modal .logo-select-trigger:hover,
 .model-select-modal select.input:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 /* No focus stroke — the open/hover fill is the affordance. */
 .model-select-modal .logo-select-trigger:focus,
@@ -9918,6 +9998,7 @@ body:has(.shell-vibrant),
    Inner inputs are borderless; a single divider separates the two rows. */
 .provider-key-group {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -10076,7 +10157,7 @@ body:has(.shell-vibrant),
 .provider-model-add-pill:hover,
 .provider-model-more-pill:hover {
   color: var(--surface-text);
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 .provider-model-chip-input {
   padding-right: 9px;
@@ -10222,6 +10303,7 @@ body:has(.shell-vibrant),
    the backdrop. Theme-aware; matches the dark mock in the default theme. */
 .hermes-signin-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -10259,7 +10341,7 @@ body:has(.shell-vibrant),
 }
 .hermes-signin-close:hover {
   color: var(--surface-text);
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .hermes-signin-emblem {
@@ -11091,6 +11173,7 @@ body:has(.shell-vibrant),
 
 .gateway-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -11202,6 +11285,7 @@ body:has(.shell-vibrant),
 
 .gateway-capability-row {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -11314,6 +11398,7 @@ body:has(.shell-vibrant),
 
 .gateway-field {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -11411,6 +11496,7 @@ body:has(.shell-vibrant),
 
 .settings-theme-option {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -11511,6 +11597,7 @@ body:has(.shell-vibrant),
 /* Live preview rendered with the target theme's own variables */
 .settings-theme-preview {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -11529,6 +11616,7 @@ body:has(.shell-vibrant),
 
 .settings-theme-preview-sidebar {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -11587,6 +11675,7 @@ body:has(.shell-vibrant),
 
 .settings-theme-system {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -11758,6 +11847,7 @@ body:has(.shell-vibrant),
 
 .settings-language-trigger {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -11798,6 +11888,7 @@ body:has(.shell-vibrant),
 
 .settings-language-dropdown {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -11839,7 +11930,7 @@ body:has(.shell-vibrant),
 }
 
 .settings-language-option:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .settings-language-option.active {
@@ -11922,6 +12013,7 @@ body:has(.shell-vibrant),
    header and every row align. The active row is marked by a left green bar. */
 .agents-table {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -11972,7 +12064,7 @@ body:has(.shell-vibrant),
 }
 
 .agents-row:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 /* Active profile: a green bar flush to the left edge plus a subtle wash. */
@@ -12012,7 +12104,7 @@ body:has(.shell-vibrant),
 .agents-row-edit:hover {
   color: var(--surface-text);
   border-color: var(--border-bright);
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 /* Shared animated modal primitive. Radix handles portal/focus, Motion handles
@@ -12224,6 +12316,7 @@ body:has(.shell-vibrant),
 
 .theme-creator-field {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -12323,6 +12416,7 @@ body:has(.shell-vibrant),
 
 .profile-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -12552,7 +12646,7 @@ body:has(.shell-vibrant),
 
 .profile-modal-name-edit:hover,
 .profile-modal-name-edit:focus-visible {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   border-color: var(--border);
   outline: none;
 }
@@ -12565,6 +12659,7 @@ body:has(.shell-vibrant),
 
 .profile-modal-name-input {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -12974,6 +13069,7 @@ body:has(.shell-vibrant),
 
 .settings-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -13403,7 +13499,7 @@ body:has(.shell-vibrant),
 }
 
 .settings-spellcheck-languages label:is(:hover, :has(:checked)) {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -13443,6 +13539,7 @@ body:has(.shell-vibrant),
 
 .settings-link {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -13471,7 +13568,7 @@ body:has(.shell-vibrant),
 }
 
 .settings-link:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   border-color: var(--border-bright);
 }
 
@@ -13687,6 +13784,7 @@ body:has(.shell-vibrant),
 
 .profile-world-card {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -13997,7 +14095,7 @@ body:has(.shell-vibrant),
 
 .profile-wallet-refresh:hover {
   color: var(--surface-text-dim);
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 .profile-wallet-refresh.spinning svg {
@@ -14017,6 +14115,7 @@ body:has(.shell-vibrant),
 
 .profile-wallet-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -14063,6 +14162,7 @@ body:has(.shell-vibrant),
 
 .profile-wallet-mode {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -14135,6 +14235,7 @@ body:has(.shell-vibrant),
 
 .profile-wallet-phrase {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -14178,6 +14279,7 @@ body:has(.shell-vibrant),
 
 .profile-wallet-delete-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -14404,6 +14506,7 @@ body:has(.shell-vibrant),
 /* ── New-profile modal ── */
 .agents-create-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -14504,6 +14607,7 @@ body:has(.shell-vibrant),
 
 .sessions-selection-toolbar {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -14532,6 +14636,7 @@ body:has(.shell-vibrant),
 /* Search bar — integrated into header */
 .sessions-searchbar {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -14590,6 +14695,7 @@ body:has(.shell-vibrant),
 
 .sessions-type-filter {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -14630,6 +14736,7 @@ body:has(.shell-vibrant),
 
 .sessions-source-filter summary {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -14691,7 +14798,7 @@ body:has(.shell-vibrant),
 
 .sessions-source-filter-menu button:hover,
 .sessions-source-filter-menu label:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -14767,6 +14874,7 @@ body:has(.shell-vibrant),
 /* Session card */
 .sessions-card {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -14793,7 +14901,7 @@ body:has(.shell-vibrant),
 }
 
 .sessions-card:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   border-color: var(--border-bright);
 }
 
@@ -14887,7 +14995,7 @@ body:has(.shell-vibrant),
 
 .sessions-card-delete:hover,
 .sessions-card-delete:focus-visible {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--danger, #e06c75);
   opacity: 1;
 }
@@ -14916,7 +15024,7 @@ body:has(.shell-vibrant),
 
 .sessions-card-rename:hover,
 .sessions-card-rename:focus-visible {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--surface-text);
   opacity: 1;
 }
@@ -14924,6 +15032,7 @@ body:has(.shell-vibrant),
 /* Inline rename input inside the card */
 .sessions-card-rename-input {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -14958,6 +15067,7 @@ body:has(.shell-vibrant),
 
 .sessions-confirm-modal {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -15013,6 +15123,7 @@ body:has(.shell-vibrant),
 
 .sessions-tag {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -15178,6 +15289,7 @@ body:has(.shell-vibrant),
 
 .skills-search-input {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -15220,6 +15332,7 @@ body:has(.shell-vibrant),
 
 .skills-pill {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -15261,6 +15374,7 @@ body:has(.shell-vibrant),
 
 .skills-card {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -15284,7 +15398,7 @@ body:has(.shell-vibrant),
 
 .skills-card:hover {
   border-color: var(--border-bright);
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 .skills-card-category {
@@ -15376,6 +15490,7 @@ body:has(.shell-vibrant),
 
 .skills-detail {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -15596,6 +15711,7 @@ body:has(.shell-vibrant),
 
 .discover-segment-btn.active {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -15610,6 +15726,7 @@ body:has(.shell-vibrant),
 
 .discover-search {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -15681,6 +15798,7 @@ body:has(.shell-vibrant),
 
 .discover-card {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -15715,7 +15833,7 @@ body:has(.shell-vibrant),
 
 .discover-card--clickable:hover {
   border-color: var(--border-bright);
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   transform: translateY(-1px);
 }
 
@@ -15792,7 +15910,7 @@ body:has(.shell-vibrant),
 .discover-tag {
   font-size: 10.5px;
   color: var(--surface-text-muted);
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   border-radius: 4px;
   padding: 2px 7px;
 }
@@ -15864,6 +15982,7 @@ body:has(.shell-vibrant),
 
 .discover-modal {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -15930,7 +16049,7 @@ body:has(.shell-vibrant),
 
 .discover-modal-close:hover {
   color: var(--surface-text);
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .discover-modal-error {
@@ -16100,6 +16219,7 @@ body:has(.shell-vibrant),
 
 .schedule-inbox-item {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -16164,6 +16284,7 @@ body:has(.shell-vibrant),
 
 .schedules-card {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -16228,7 +16349,7 @@ body:has(.shell-vibrant),
 
 .schedules-action-btn:hover {
   color: var(--surface-text);
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 .schedules-action-btn[data-tooltip]::after {
@@ -16355,6 +16476,7 @@ body:has(.shell-vibrant),
 }
 .schedules-history-output pre {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -16412,6 +16534,7 @@ body:has(.shell-vibrant),
 /* Modal */
 .schedules-modal {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -16659,6 +16782,7 @@ body:has(.shell-vibrant),
 
 .soul-reset-confirm {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -16689,6 +16813,7 @@ body:has(.shell-vibrant),
 
 .soul-editor {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -16755,6 +16880,7 @@ body:has(.shell-vibrant),
 
 .memory-capacity-card {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -16875,6 +17001,7 @@ body:has(.shell-vibrant),
 
 .memory-entry-card {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -16933,6 +17060,7 @@ body:has(.shell-vibrant),
 
 .memory-entry-textarea {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -17001,6 +17129,7 @@ body:has(.shell-vibrant),
 
 .memory-profile-textarea {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -17054,6 +17183,7 @@ body:has(.shell-vibrant),
 
 .memory-provider-card {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -17075,6 +17205,7 @@ body:has(.shell-vibrant),
 
 .memory-provider-active {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -17972,6 +18103,7 @@ body:has(.shell-vibrant),
 
 .tools-catalog-row {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -18091,7 +18223,7 @@ body:has(.shell-vibrant),
 
 .models-tab:hover {
   color: var(--surface-text);
-  background: var(--bg-hover);
+  background: var(--surface-hover);
 }
 
 .models-tab.active {
@@ -18157,7 +18289,7 @@ body:has(.shell-vibrant),
 }
 
 .models-provider-chip:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -18299,6 +18431,7 @@ body:has(.shell-vibrant),
 
 .models-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -18440,6 +18573,7 @@ body:has(.shell-vibrant),
 /* ── Follow-us-on-X modal ── */
 .follow-us-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -18515,6 +18649,7 @@ body:has(.shell-vibrant),
 
 .models-search {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -18575,6 +18710,7 @@ body:has(.shell-vibrant),
 
 .models-card {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -18697,6 +18833,7 @@ body:has(.shell-vibrant),
 
 .office-toolbar {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -18787,6 +18924,7 @@ body:has(.shell-vibrant),
 
 .office-port-input {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -18821,6 +18959,7 @@ body:has(.shell-vibrant),
 
 .office-ws-input {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -18897,6 +19036,7 @@ body:has(.shell-vibrant),
 
 .office-logs-content {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -18930,6 +19070,7 @@ body:has(.shell-vibrant),
 
 .office-loading-overlay {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -19156,6 +19297,7 @@ body:has(.shell-vibrant),
    ======================================================================== */
 .error-boundary {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -19174,6 +19316,7 @@ body:has(.shell-vibrant),
 
 .error-boundary-card {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -19261,6 +19404,7 @@ body:has(.shell-vibrant),
 
 .kanban-board-chip {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -19328,6 +19472,7 @@ body:has(.shell-vibrant),
 
 .kanban-column {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -19459,6 +19604,7 @@ body:has(.shell-vibrant),
 
 .kanban-card {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -19660,7 +19806,7 @@ body:has(.shell-vibrant),
 }
 
 .kanban-card-readonly:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 .kanban-hq-banner {
@@ -19706,7 +19852,7 @@ body:has(.shell-vibrant),
 }
 
 .kanban-card-action:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -19789,6 +19935,7 @@ body:has(.shell-vibrant),
 
 .kanban-detail-pre {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -19872,6 +20019,7 @@ body:has(.shell-vibrant),
 /* ---- Detail drawer (right-docked JIRA issue panel) ---- */
 .kanban-drawer-overlay {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -19890,6 +20038,7 @@ body:has(.shell-vibrant),
 
 .kanban-detail-drawer {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -19935,6 +20084,7 @@ body:has(.shell-vibrant),
    ======================================================================== */
 .web-preview-panel {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -19997,7 +20147,7 @@ body:has(.shell-vibrant),
 }
 
 .web-preview-btn:hover:not(:disabled) {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -20008,6 +20158,7 @@ body:has(.shell-vibrant),
 
 .web-preview-address-bar {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(
@@ -20102,6 +20253,7 @@ body:has(.shell-vibrant),
 
 .web-preview-annotation-composer {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -20180,7 +20332,7 @@ body:has(.shell-vibrant),
 }
 
 .web-preview-annotation-cancel:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -20242,6 +20394,7 @@ body:has(.shell-vibrant),
 .schedules-modal,
 .theme-creator-modal {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -20263,6 +20416,7 @@ body:has(.shell-vibrant),
 /* Session search bar (Ctrl+F) */
 .chat-search-bar {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -20317,7 +20471,7 @@ body:has(.shell-vibrant),
 
 .chat-search-nav:hover:not(:disabled) {
   color: var(--surface-text);
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 .chat-search-nav:disabled {
@@ -20339,7 +20493,7 @@ body:has(.shell-vibrant),
 
 .chat-search-close:hover {
   color: var(--surface-text);
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
 }
 
 .chat-search-excerpt {

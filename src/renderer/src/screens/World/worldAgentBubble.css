@@ -25,6 +25,7 @@
 
 .world-agent-bubble::before {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -121,6 +122,7 @@
 
 .world-agent-card {
   --surface-bg: var(--bg-secondary);
+  --surface-hover: var(--secondary-hover);
   --surface-text: var(--text-secondary);
   --surface-text-muted: var(--text-secondary-muted);
   --surface-text-dim: color-mix(
@@ -211,7 +213,7 @@
 }
 
 .world-agent-card-close:hover {
-  background: var(--bg-hover);
+  background: var(--surface-hover);
   color: var(--surface-text);
 }
 
@@ -243,6 +245,7 @@
 
 .world-agent-card-actions button {
   --surface-bg: var(--bg-primary);
+  --surface-hover: var(--primary-hover);
   --surface-text: var(--text-primary);
   --surface-text-muted: var(--text-primary-muted);
   --surface-text-dim: color-mix(

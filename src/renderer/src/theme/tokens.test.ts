@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, parseHex, rgbaToHsva, type HSVA } from "./color";
+import { contrastRatio, mix, parseHex, rgbaToHsva, type HSVA } from "./color";
 import {
   ALPHA_TOKENS,
   SEED_TOKENS,
@@ -51,10 +51,13 @@ function lightStates(): Map<ThemeToken, TokenState> {
 }
 
 describe("theme token registry", () => {
-  it("keeps all 32 main.css tokens with labels", () => {
-    expect(THEME_TOKENS).toHaveLength(32);
-    expect(new Set(THEME_TOKENS).size).toBe(32);
+  it("keeps all 33 main.css tokens with labels", () => {
+    expect(THEME_TOKENS).toHaveLength(33);
+    expect(new Set(THEME_TOKENS).size).toBe(33);
+    expect(THEME_TOKENS).not.toContain("bg-hover");
     expect(tokenLabel("bg-primary")).toBe("App background");
+    expect(tokenLabel("primary-hover")).toBe("Primary hover background");
+    expect(tokenLabel("secondary-hover")).toBe("Secondary hover background");
     expect(tokenLabel("text-primary-muted")).toBe("Primary muted text");
     expect(tokenLabel("text-secondary")).toBe("Secondary text");
     expect(tokenLabel("text-secondary-muted")).toBe("Secondary muted text");
@@ -173,6 +176,33 @@ describe("auto-set derivation", () => {
     expect(
       contrastRatio(colors["text-secondary"], colors["bg-secondary"]),
     ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("derives surface-paired hover tokens from their own surface and text", () => {
+    for (const map of [darkStates(), lightStates()]) {
+      const { colors } = resolvePalette(map);
+      expect(colors["primary-hover"]).toEqual(
+        mix(colors["bg-primary"], colors["text-primary"], 0.1),
+      );
+      expect(colors["secondary-hover"]).toEqual(
+        mix(colors["bg-secondary"], colors["text-secondary"], 0.1),
+      );
+      expect(colors["primary-hover"].a).toBe(1);
+      expect(colors["secondary-hover"].a).toBe(1);
+    }
+
+    const base = resolvePalette(darkStates());
+    const secondaryOverride = resolvePalette(
+      darkStates({
+        "text-secondary": { auto: false, manual: hsva("#00FF00") },
+      }),
+    );
+    expect(secondaryOverride.colors["secondary-hover"]).not.toEqual(
+      base.colors["secondary-hover"],
+    );
+    expect(secondaryOverride.colors["primary-hover"]).toEqual(
+      base.colors["primary-hover"],
+    );
   });
 
   it("keeps auto-set text pairs at AA on normal, mid-tone and extreme surfaces", () => {
