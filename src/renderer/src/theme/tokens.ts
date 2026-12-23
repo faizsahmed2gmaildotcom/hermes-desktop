@@ -1,5 +1,5 @@
 /**
- * The 33 editable theme tokens and the derivation graph behind Auto-set.
+ * The 34 editable theme tokens and the derivation graph behind Auto-set.
  *
  * Text tokens are paired with a surface: `text-primary` and its muted level
  * belong to `bg-primary`; `text-secondary` and its muted level belong to
@@ -11,6 +11,7 @@
 import {
   clampHsva,
   contrastRatio,
+  ensureContrast,
   hsvaToRgba,
   isLightColor,
   mix,
@@ -32,7 +33,8 @@ export const THEME_TOKENS = [
   "accent",
   "accent-hover",
   "accent-subtle",
-  "accent-text",
+  "primary-accent-text",
+  "secondary-accent-text",
   "primary-yellow",
   "text-primary",
   "text-primary-muted",
@@ -70,7 +72,8 @@ export const TOKEN_LABELS: Record<ThemeToken, string> = {
   accent: "Accent",
   "accent-hover": "Accent hover",
   "accent-subtle": "Accent subtle",
-  "accent-text": "Accent text",
+  "primary-accent-text": "Primary accent text",
+  "secondary-accent-text": "Secondary accent text",
   "primary-yellow": "Primary yellow",
   "text-primary": "Primary text",
   "text-primary-muted": "Primary muted text",
@@ -117,6 +120,12 @@ export const NO_FORMULA_TOKENS: ReadonlySet<ThemeToken> = new Set([
 ]);
 
 export const ACCENT_TINT_AMOUNT = 0.35;
+
+/** Editable tokens omitted from the Theme Creator's style dropdowns. */
+export const THEME_CREATOR_HIDDEN_TOKENS: ReadonlySet<ThemeToken> = new Set([
+  "primary-accent-text",
+  "secondary-accent-text",
+]);
 
 /** Auto-set text targets: normal text meets WCAG AA against its surface. */
 export const TEXT_CONTRAST_TARGET = 4.5;
@@ -310,24 +319,17 @@ function derive(token: ThemeToken, resolve: (token: ThemeToken) => RGBA): RGBA {
         ? mix(resolve("accent"), WHITE, 0.1)
         : mix(resolve("accent"), BLACK, 0.1);
     }
-    case "accent-text": {
-      const accent = resolve("accent");
-      const background = resolve("bg-primary");
-      const textPrimary = resolve("text-primary");
-      let candidate = accent;
-      for (let amount = 0; amount <= 1.0001; amount += 0.05) {
-        candidate = mix(accent, textPrimary, amount);
-        if (contrastRatio(candidate, background) >= 4.5) break;
-      }
-      return candidate;
-    }
+    case "primary-accent-text":
+      return ensureContrast(resolve("accent"), resolve("bg-primary"));
+    case "secondary-accent-text":
+      return ensureContrast(resolve("accent"), resolve("bg-secondary"));
     case "accent-subtle": {
       const light = isLightColor(resolve("bg-primary"));
       return withAlpha(resolve("accent"), light ? 0.08 : 0.15);
     }
     case "selection": {
       const light = isLightColor(resolve("bg-primary"));
-      return withAlpha(resolve("accent-text"), light ? 0.3 : 0.7);
+      return withAlpha(resolve("primary-accent-text"), light ? 0.3 : 0.7);
     }
     case "user-bubble":
       return resolve("accent");

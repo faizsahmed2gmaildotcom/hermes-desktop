@@ -38,7 +38,9 @@ interface Rule {
 const cssTexts = new Map<string, string>();
 const rules: Rule[] = [];
 for (const file of cssFiles) {
-  const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = readFileSync(file, "utf8")
+    .replace(/^@import[^;]+;/gm, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
   cssTexts.set(file, css);
   for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const selector = match[1].trim().replace(/\s+/g, " ");
@@ -219,15 +221,25 @@ describe("surface text tokens across the renderer", () => {
     }
   });
 
-  it("pairs accent text with the sidebar's secondary surface", () => {
-    const declaration =
-      "--surface-accent-text: color-mix( in srgb, " +
-      "var(--accent) 65%, var(--surface-text) );";
-    for (const selector of [".sidebar", ".sidebar-session-menu"]) {
-      const rule = rules.find((candidate) => candidate.selector === selector);
-      expect(rule, selector).toBeDefined();
-      expect(rule?.body.replace(/\s+/g, " ")).toContain(declaration);
-    }
+  it("colors the Theme Creator title with its secondary surface text", () => {
+    const rule = rules.find(
+      (candidate) => candidate.selector === ".theme-creator-title",
+    );
+    expect(rule).toBeDefined();
+    expect(rule?.body.replace(/\s+/g, " ")).toContain(
+      "color: var(--surface-text);",
+    );
+  });
+
+  it("pairs accent text with secondary surfaces", () => {
+    const declaresAlias = rules.some(
+      (candidate) =>
+        candidate.selector === ":root" &&
+        candidate.body
+          .replace(/\s+/g, " ")
+          .includes("--secondary-accent-text: var(--primary-accent-text);"),
+    );
+    expect(declaresAlias).toBe(true);
     const accentRules = [
       ".schedule-inbox-unread-count",
       ".sidebar-nav-item.active",
@@ -238,14 +250,29 @@ describe("surface text tokens across the renderer", () => {
       ".sidebar-session-menu-item.active-project svg",
       ".sidebar-session-menu-check",
       ".sidebar-footer-action.active",
+      ".discover-card-iconwrap",
+      ".discover-card-badge",
+      ".settings-theme-add .settings-theme-card-check",
     ];
     for (const selector of accentRules) {
       const rule = rules.find((candidate) => candidate.selector === selector);
       expect(rule, selector).toBeDefined();
       expect(rule?.body.replace(/\s+/g, " "), selector).toMatch(
-        /color:\s*var\(--surface-accent-text/,
+        /color:\s*var\(--secondary-accent-text, var\(--primary-accent-text\)\)/,
       );
     }
+  });
+
+  it("uses primary-accent-text, never raw accent, for text and glyph colours", () => {
+    const offenders: string[] = [];
+    for (const rule of rules) {
+      for (const match of rule.body.matchAll(/(?:^|;)\s*color:\s*([^;]+)/g)) {
+        if (/var\(--accent\s*[,)]/.test(match[1])) {
+          offenders.push(`${displayPath(rule.file)} ${rule.selector}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 
   it("keeps every built-in theme's text pairs at AA contrast", () => {
@@ -271,6 +298,31 @@ describe("surface text tokens across the renderer", () => {
         if (ratio < 4.5) {
           failures.push(`${rule.selector} ${label}: ${ratio.toFixed(2)} < 4.5`);
         }
+      }
+      const accentText = parseHex(tokens["primary-accent-text"] ?? "");
+      const secondaryAccentText = parseHex(
+        tokens["secondary-accent-text"] ?? tokens["primary-accent-text"] ?? "",
+      );
+      const bgPrimary = parseHex(tokens["bg-primary"] ?? "");
+      const bgSecondary = parseHex(tokens["bg-secondary"] ?? "");
+      if (!accentText || !secondaryAccentText || !bgPrimary || !bgSecondary) {
+        failures.push(`${rule.selector}: missing accent tokens`);
+        continue;
+      }
+      const accentRatio = contrastRatio(accentText as RGBA, bgPrimary as RGBA);
+      if (accentRatio < 4.5) {
+        failures.push(
+          `${rule.selector} accent: ${accentRatio.toFixed(2)} < 4.5`,
+        );
+      }
+      const secondaryAccentRatio = contrastRatio(
+        secondaryAccentText as RGBA,
+        bgSecondary as RGBA,
+      );
+      if (secondaryAccentRatio < 4.5) {
+        failures.push(
+          `${rule.selector} secondary-accent: ${secondaryAccentRatio.toFixed(2)} < 4.5`,
+        );
       }
     }
     expect(failures).toEqual([]);

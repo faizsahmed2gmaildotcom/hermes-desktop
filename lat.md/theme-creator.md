@@ -1,14 +1,14 @@
 # Theme creator
 
-The Theme Creator is a nested modal that edits all 33 theme tokens through three colour pickers; it keeps a session draft and applies it live as inline theme variables, without saving or naming a theme.
+The Theme Creator is a nested modal that edits 34 theme tokens through three colour pickers; it keeps a session draft and applies it live as inline theme variables, without saving or naming a theme.
 
 [[src/renderer/src/components/settings/theme-creator/ThemeCreator.tsx#ThemeCreator]] opens above the Settings modal through the shared [[src/renderer/src/components/modal/AppModal.tsx#AppModal]] shell. [[src/renderer/src/components/settings/AppearancePane.tsx]] owns only the `creatorOpen` state and the trailing "+" tile, so closing and reopening the creator preserves its draft for the life of the pane.
 
 ## Live application
 
-Opening the creator applies its draft palette at once, and every later edit rewrites it: the document runs on `data-theme="custom"` with all 33 tokens set as inline custom properties.
+Editing the creator applies its draft palette at once, and every later edit rewrites it: the document runs on `data-theme="custom"` with all 34 tokens set as inline custom properties.
 
-[[src/renderer/src/components/ThemeProvider.tsx#ThemeProvider]] owns that write and marks the selection with [[src/renderer/src/components/ThemeProvider.tsx#CUSTOM_THEME_ID]], a memory-only id that never reaches `localStorage`; the stored id stays on the last built-in theme. Selecting a built-in card removes all 33 properties and restores that theme, while the creator keeps its draft for the next open. Native window chrome, chat beams and thinking orbs read the context's `resolvedAppearance`, derived from `--bg-primary` through [[src/renderer/src/theme/color.ts#isLightColor]], so a light custom palette stays light wherever the tokens do not reach. `data-theme="custom"` has no CSS block, so rules keyed to a light theme id — the brand mark, for one — do not follow a light custom palette; that gap is accepted for this proof of concept. The "+" tile carries the same active ring and check as a theme card, without previewing the palette.
+[[src/renderer/src/components/ThemeProvider.tsx#ThemeProvider]] owns that write and marks the selection with [[src/renderer/src/components/ThemeProvider.tsx#CUSTOM_THEME_ID]], a memory-only id that never reaches `localStorage`; the stored id stays on the last built-in theme. Selecting a built-in card removes all 34 properties and restores that theme, while the creator keeps its draft for the next open. Native window chrome, chat beams and thinking orbs read the context's `resolvedAppearance`, derived from `--bg-primary` through [[src/renderer/src/theme/color.ts#isLightColor]], so a light custom palette stays light wherever the tokens do not reach. `data-theme="custom"` has no CSS block, so rules keyed to a light theme id — the brand mark, for one — do not follow a light custom palette; that gap is accepted for this proof of concept. The "+" tile carries the same active ring and check as a theme card, with its check using the secondary accent text, without previewing the palette. The Theme Creator title uses the modal's secondary `--surface-text` context.
 
 ## Simple mode
 
@@ -18,7 +18,9 @@ Simple mode starts on. Turning it off enables the dropdowns and leaves the slots
 
 ## Style assignment
 
-Each picker's style menu lists the 33 tokens from [[src/renderer/src/assets/main.css]] and hides all three current targets, including the slot's own. The two paired hover labels are **Primary hover background** and **Secondary hover background**.
+Each picker's style menu lists the editable tokens from [[src/renderer/src/assets/main.css]] while hiding all three current targets and [[src/renderer/src/theme/tokens.ts#THEME_CREATOR_HIDDEN_TOKENS]].
+
+The two hidden tokens are `primary-accent-text` and `secondary-accent-text`. The two paired hover labels are **Primary hover background** and **Secondary hover background**.
 
 The trigger always names the current selection: the simple-mode alias while simple mode is on, the human token label in advanced mode. Labels come from [[src/renderer/src/theme/tokens.ts#TOKEN_LABELS]] with the raw token as fallback, and every list is sorted Z→A by label. The menu reuses the extracted [[src/renderer/src/components/common/SelectMenu.tsx#SelectMenu]] and its `.settings-language-*` styling, which the language pane now shares.
 

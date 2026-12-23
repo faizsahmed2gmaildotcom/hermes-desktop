@@ -757,7 +757,7 @@
 }
 
 .world-agent-sources button[aria-pressed="true"] {
-  border-color: var(--accent-text);
+  border-color: var(--primary-accent-text);
   background: var(--accent-subtle);
 }
 

@@ -170,10 +170,12 @@ describe("Theme Creator", () => {
       b.localeCompare(a, undefined, { sensitivity: "base" }),
     );
     expect(labels).toEqual(expected);
-    expect(labels).toHaveLength(30);
+    expect(labels).toHaveLength(29);
     expect(labels).toContain("Primary hover background");
     expect(labels).toContain("Secondary hover background");
     expect(labels).not.toContain("Hover background");
+    expect(labels).not.toContain("Primary accent text");
+    expect(labels).not.toContain("Secondary accent text");
   });
 
   it("enables alpha only for tint tokens", () => {

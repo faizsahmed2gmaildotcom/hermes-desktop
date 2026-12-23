@@ -12,8 +12,8 @@ import {
   THEMES,
   THEME_STORAGE_KEY as STORAGE_KEY,
 } from "../constants";
-import { isLightColor, rgbaToCss, type RGBA } from "../theme/color";
-import { THEME_TOKENS, type ThemeToken } from "../theme/tokens";
+import { isLightColor, rgbaToCss } from "../theme/color";
+import { THEME_TOKENS, type ResolvedPalette } from "../theme/tokens";
 
 const THEME_APPEARANCE = new Map(THEMES.map((t) => [t.id, t.appearance]));
 
@@ -23,7 +23,7 @@ export const CUSTOM_THEME_ID = "custom";
 /** "system" follows the OS preference; any other value is a theme id. */
 type Theme = "system" | string;
 
-type CustomPalette = Record<ThemeToken, RGBA>;
+type CustomPalette = Pick<ResolvedPalette, "colors">;
 
 interface ThemeContextValue {
   /** The user's selection: "system" or a specific theme id. */
@@ -99,7 +99,7 @@ export function ThemeProvider({
 
   const resolvedAppearance: ThemeAppearance =
     theme === CUSTOM_THEME_ID && customPalette
-      ? isLightColor(customPalette["bg-primary"])
+      ? isLightColor(customPalette.colors["bg-primary"])
         ? "light"
         : "dark"
       : (THEME_APPEARANCE.get(resolved) ?? "dark");
@@ -133,7 +133,7 @@ export function ThemeProvider({
     for (const token of THEME_TOKENS) style.removeProperty(`--${token}`);
     if (theme === CUSTOM_THEME_ID && customPalette) {
       for (const token of THEME_TOKENS) {
-        style.setProperty(`--${token}`, rgbaToCss(customPalette[token]));
+        style.setProperty(`--${token}`, rgbaToCss(customPalette.colors[token]));
       }
     }
   }, [theme, customPalette]);

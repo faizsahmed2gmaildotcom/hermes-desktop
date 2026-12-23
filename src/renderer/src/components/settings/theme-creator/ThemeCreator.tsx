@@ -7,6 +7,7 @@ import { useTheme } from "../../ThemeProvider";
 import { useI18n } from "../../useI18n";
 import { rgbaToHsva, type HSVA } from "../../../theme/color";
 import {
+  THEME_CREATOR_HIDDEN_TOKENS,
   ALPHA_TOKENS,
   SEED_DEFAULTS,
   SEED_TOKENS,
@@ -56,7 +57,7 @@ export default function ThemeCreator({
 
   // Opening applies the draft at once; every later edit re-applies it.
   useEffect(() => {
-    if (open) applyCustomPalette(palette.colors);
+    if (open) applyCustomPalette(palette);
   }, [open, palette, applyCustomPalette]);
 
   const simpleLabels: Record<SeedToken, string> = {
@@ -67,7 +68,7 @@ export default function ThemeCreator({
 
   const excluded = new Set<ThemeToken>(targets);
   const options: SelectMenuOption[] = THEME_TOKENS.filter(
-    (token) => !excluded.has(token),
+    (token) => !excluded.has(token) && !THEME_CREATOR_HIDDEN_TOKENS.has(token),
   )
     .map((token) => ({ value: token, label: tokenLabel(token) }))
     .sort((a, b) =>

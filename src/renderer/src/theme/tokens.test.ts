@@ -3,6 +3,7 @@ import { contrastRatio, mix, parseHex, rgbaToHsva, type HSVA } from "./color";
 import {
   ALPHA_TOKENS,
   SEED_TOKENS,
+  THEME_CREATOR_HIDDEN_TOKENS,
   THEME_TOKENS,
   createInitialTokenState,
   resolvePalette,
@@ -51,17 +52,23 @@ function lightStates(): Map<ThemeToken, TokenState> {
 }
 
 describe("theme token registry", () => {
-  it("keeps all 33 main.css tokens with labels", () => {
-    expect(THEME_TOKENS).toHaveLength(33);
-    expect(new Set(THEME_TOKENS).size).toBe(33);
+  it("keeps all 34 main.css tokens with labels", () => {
+    expect(THEME_TOKENS).toHaveLength(34);
+    expect(new Set(THEME_TOKENS).size).toBe(34);
     expect(THEME_TOKENS).not.toContain("bg-hover");
     expect(tokenLabel("bg-primary")).toBe("App background");
     expect(tokenLabel("primary-hover")).toBe("Primary hover background");
     expect(tokenLabel("secondary-hover")).toBe("Secondary hover background");
+    expect(tokenLabel("primary-accent-text")).toBe("Primary accent text");
+    expect(tokenLabel("secondary-accent-text")).toBe("Secondary accent text");
     expect(tokenLabel("text-primary-muted")).toBe("Primary muted text");
     expect(tokenLabel("text-secondary")).toBe("Secondary text");
     expect(tokenLabel("text-secondary-muted")).toBe("Secondary muted text");
     expect(tokenLabel("selection")).toBe("Selection");
+    expect([...THEME_CREATOR_HIDDEN_TOKENS].sort()).toEqual([
+      "primary-accent-text",
+      "secondary-accent-text",
+    ]);
   });
 
   it("marks the seven tint tokens", () => {
@@ -112,13 +119,58 @@ describe("auto-set derivation", () => {
     expect(colors["accent-hover"].b).toBeLessThan(colors.accent.b);
   });
 
-  it("keeps accent text readable against the background", () => {
+  it("keeps accent text readable against both surfaces while preserving hue", () => {
     for (const map of [darkStates(), lightStates()]) {
       const { colors } = resolvePalette(map);
+      const accentText = colors["primary-accent-text"];
+      const secondaryAccentText = colors["secondary-accent-text"];
       expect(
-        contrastRatio(colors["accent-text"], colors["bg-primary"]),
+        contrastRatio(accentText, colors["bg-primary"]),
       ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(secondaryAccentText, colors["bg-secondary"]),
+      ).toBeGreaterThanOrEqual(4.5);
+
+      const accentHue = rgbaToHsva(colors.accent).h;
+      const textHue = rgbaToHsva(accentText).h;
+      const surfaceHue = rgbaToHsva(secondaryAccentText).h;
+      const hueDistance = (a: number, b: number): number => {
+        const distance = Math.abs(a - b) % 360;
+        return Math.min(distance, 360 - distance);
+      };
+      expect(hueDistance(accentHue, textHue)).toBeLessThanOrEqual(1);
+      expect(hueDistance(accentHue, surfaceHue)).toBeLessThanOrEqual(1);
     }
+  });
+
+  it("derives each accent foreground independently from its own surface", () => {
+    const base = resolvePalette(darkStates());
+
+    const primaryStates = darkStates();
+    primaryStates.set("bg-primary", {
+      auto: false,
+      manual: hsva("#000000"),
+    });
+    const primaryBackgroundChanged = resolvePalette(primaryStates);
+    expect(primaryBackgroundChanged.colors["primary-accent-text"]).not.toEqual(
+      base.colors["primary-accent-text"],
+    );
+    expect(primaryBackgroundChanged.colors["secondary-accent-text"]).toEqual(
+      base.colors["secondary-accent-text"],
+    );
+
+    const secondaryStates = darkStates();
+    secondaryStates.set("bg-secondary", {
+      auto: false,
+      manual: hsva("#3A3A3A"),
+    });
+    const secondaryBackgroundChanged = resolvePalette(secondaryStates);
+    expect(
+      secondaryBackgroundChanged.colors["secondary-accent-text"],
+    ).not.toEqual(base.colors["secondary-accent-text"]);
+    expect(secondaryBackgroundChanged.colors["primary-accent-text"]).toEqual(
+      base.colors["primary-accent-text"],
+    );
   });
 
   it("picks the higher-contrast user bubble text", () => {

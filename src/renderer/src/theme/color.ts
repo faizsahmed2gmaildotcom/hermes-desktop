@@ -106,7 +106,7 @@ export function rgbToHsv(
   }
 
   const saturation = max === 0 ? (previous?.s ?? 0) : delta / max;
-  return { h: hue, s: clamp(saturation, 0, 1), v: max * 255 };
+  return { h: hue, s: clamp(saturation, 0, 1), v: Math.round(max * 255) };
 }
 
 export function hsvaToRgba(hsva: HSVA): RGBA {
@@ -168,6 +168,71 @@ export function withAlpha(color: RGBA, alpha: number): RGBA {
   return { ...color, a: clamp(alpha, 0, 1) };
 }
 
+const ROOT_ITERATIONS = 12;
+
+/**
+ * Raise or lower a colour's brightness until it reaches the contrast target,
+ * preserving hue and keeping saturation as high as possible. Each unlocked
+ * variable is solved by binary search over its monotone luminance range.
+ */
+export function ensureContrast(
+  color: RGBA,
+  background: RGBA,
+  target_contrast = 4.5,
+  minSaturation = 0.5,
+  minBrightness = 128,
+): RGBA {
+  const backgroundY = relativeLuminance(background);
+  if (
+    contrastFromLuminance(relativeLuminance(color), backgroundY) >=
+    target_contrast
+  ) {
+    return color;
+  }
+
+  const { h, s, v } = rgbToHsv(color.r, color.g, color.b);
+  const candidate = (value: number, saturation: number): RGBA => ({
+    ...hsvToRgb(h, saturation, value),
+    a: color.a,
+  });
+  const brighten =
+    contrastFromLuminance(1, backgroundY) >=
+    contrastFromLuminance(0, backgroundY);
+  const meetsTarget = (rgba: RGBA): boolean =>
+    contrastFromLuminance(relativeLuminance(rgba), backgroundY) >=
+    target_contrast;
+
+  const solve = (
+    start: number,
+    end: number,
+    at: (variable: number) => RGBA,
+  ): RGBA => {
+    const startCandidate = at(start);
+    if (meetsTarget(startCandidate)) return startCandidate;
+    const endCandidate = at(end);
+    if (!meetsTarget(endCandidate)) return endCandidate;
+
+    let low = 0;
+    let high = 1;
+    for (let iteration = 0; iteration < ROOT_ITERATIONS; iteration += 1) {
+      const mid = (low + high) / 2;
+      if (meetsTarget(at(start + (end - start) * mid))) high = mid;
+      else low = mid;
+    }
+    return at(start + (end - start) * high);
+  };
+
+  if (brighten) {
+    const brightened = solve(v, 255, (value) => candidate(value, s));
+    if (meetsTarget(brightened)) return brightened;
+    return solve(s, Math.min(s, minSaturation), (saturation) =>
+      candidate(255, saturation),
+    );
+  }
+
+  return solve(v, Math.min(v, minBrightness), (value) => candidate(value, s));
+}
+
 export function forceOpaque(color: RGBA): RGBA {
   return { ...color, a: 1 };
 }
@@ -185,11 +250,15 @@ export function relativeLuminance(color: RGBA): number {
   );
 }
 
+function contrastFromLuminance(a: number, b: number): number {
+  const lighter = Math.max(a, b);
+  const darker = Math.min(a, b);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 /** WCAG contrast ratio, 1–21. */
 export function contrastRatio(a: RGBA, b: RGBA): number {
-  const lighter = Math.max(relativeLuminance(a), relativeLuminance(b));
-  const darker = Math.min(relativeLuminance(a), relativeLuminance(b));
-  return (lighter + 0.05) / (darker + 0.05);
+  return contrastFromLuminance(relativeLuminance(a), relativeLuminance(b));
 }
 
 /** Perceived brightness used to infer the theme's light/dark appearance. */

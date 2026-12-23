@@ -7,12 +7,13 @@ import { CUSTOM_THEME_ID, ThemeProvider, useTheme } from "./ThemeProvider";
 const DARK_BACKGROUND: RGBA = { r: 33, g: 33, b: 33, a: 1 };
 const LIGHT_BACKGROUND: RGBA = { r: 240, g: 240, b: 240, a: 1 };
 
-function palette(background: RGBA): Record<ThemeToken, RGBA> {
+function palette(background: RGBA): { colors: Record<ThemeToken, RGBA> } {
   const colors = {} as Record<ThemeToken, RGBA>;
   for (const token of THEME_TOKENS)
     colors[token] = { r: 10, g: 20, b: 30, a: 1 };
   colors["bg-primary"] = background;
-  return colors;
+  colors["secondary-accent-text"] = { r: 40, g: 120, b: 220, a: 1 };
+  return { colors };
 }
 
 function Probe({ background }: { background: RGBA }): React.JSX.Element {
@@ -70,6 +71,11 @@ describe("ThemeProvider custom palettes", () => {
       expect(inline(token)).not.toBe("");
     }
     expect(inline("bg-primary")).toBe("rgba(33, 33, 33, 1)");
+    expect(
+      document.documentElement.style.getPropertyValue(
+        "--secondary-accent-text",
+      ),
+    ).toBe("rgba(40, 120, 220, 1)");
   });
 
   it("removes the inline tokens when a built-in theme is selected", () => {
@@ -81,6 +87,11 @@ describe("ThemeProvider custom palettes", () => {
     for (const token of THEME_TOKENS) {
       expect(inline(token)).toBe("");
     }
+    expect(
+      document.documentElement.style.getPropertyValue(
+        "--secondary-accent-text",
+      ),
+    ).toBe("");
     expect(localStorage.getItem("hermes-theme")).toBe("light");
   });
 

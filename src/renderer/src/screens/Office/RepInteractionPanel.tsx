@@ -91,7 +91,7 @@ function tokenBadge(symbol: string): {
   if (key === "ETH" || key === "WETH") {
     return {
       bg: "var(--accent-subtle)",
-      color: "var(--accent-text)",
+      color: "var(--primary-accent-text)",
       label: "Ξ",
     };
   }
@@ -585,7 +585,7 @@ export default function RepInteractionPanel({
                 gap: 6,
                 border: "none",
                 background: "transparent",
-                color: "var(--accent-text)",
+                color: "var(--primary-accent-text)",
                 fontSize: 13,
                 fontWeight: 600,
                 cursor: busy ? "default" : "pointer",
@@ -824,7 +824,7 @@ export default function RepInteractionPanel({
                 height: 34,
                 borderRadius: 10,
                 background: "var(--accent-subtle)",
-                color: "var(--accent-text)",
+                color: "var(--primary-accent-text)",
                 flex: "0 0 auto",
               }}
             >
@@ -1181,7 +1181,7 @@ export default function RepInteractionPanel({
                       letterSpacing: "0.06em",
                       textTransform: "uppercase",
                       background: "var(--accent-subtle)",
-                      color: "var(--accent-text)",
+                      color: "var(--primary-accent-text)",
                     }}
                   >
                     {t("office.repSoon")}
@@ -1211,7 +1211,7 @@ function BalanceSparkline(): React.JSX.Element {
       <polyline
         points="0,30 40,26 80,29 120,20 160,24 200,14 240,18 300,10"
         fill="none"
-        stroke="var(--accent-text)"
+        stroke="var(--primary-accent-text)"
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"

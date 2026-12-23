@@ -3,6 +3,7 @@ import {
   clamp,
   clampHsva,
   contrastRatio,
+  ensureContrast,
   hsvToRgb,
   isLightColor,
   mix,
@@ -84,6 +85,68 @@ describe("colour maths", () => {
     expect(perceivedLuminance(white)).toBe(255);
     expect(isLightColor(white)).toBe(true);
     expect(isLightColor({ r: 33, g: 33, b: 33, a: 1 })).toBe(false);
+  });
+
+  it("raises or lowers brightness to meet contrast without changing hue", () => {
+    const accent = parseHex("#003f7a") as RGBA;
+    const darkBackground = parseHex("#212121") as RGBA;
+    const brightened = ensureContrast(accent, darkBackground);
+    expect(contrastRatio(brightened, darkBackground)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(brightened.a).toBe(1);
+    const originalHsv = rgbToHsv(accent.r, accent.g, accent.b);
+    const adjustedHsv = rgbToHsv(brightened.r, brightened.g, brightened.b);
+    expect(adjustedHsv.h).toBeCloseTo(originalHsv.h, 0);
+    expect(adjustedHsv.s).toBeGreaterThan(0.9);
+
+    const lightAccent = parseHex("#268bd2") as RGBA;
+    const lightBackground = parseHex("#fdf6e3") as RGBA;
+    const darkened = ensureContrast(lightAccent, lightBackground);
+    expect(contrastRatio(darkened, lightBackground)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(darkened.r).toBeLessThan(lightAccent.r);
+    expect(darkened.g).toBeLessThan(lightAccent.g);
+    expect(darkened.b).toBeLessThan(lightAccent.b);
+
+    expect(ensureContrast(darkened, lightBackground)).toEqual(darkened);
+  });
+
+  it("falls back to saturation when brightness alone cannot meet contrast", () => {
+    const background = parseHex("#212121") as RGBA;
+    const blue = { ...hsvToRgb(240, 1, 255), a: 0.4 };
+    const adjusted = ensureContrast(blue, background);
+
+    expect(adjusted.a).toBe(0.4);
+    expect(adjusted.b).toBe(255);
+    expect(adjusted.r).toBe(adjusted.g);
+    expect(adjusted.r).toBeGreaterThan(0);
+    expect(contrastRatio(adjusted, background)).toBeGreaterThanOrEqual(4.5);
+    const hsv = rgbToHsv(adjusted.r, adjusted.g, adjusted.b);
+    expect(hsv.h).toBeCloseTo(240, 0);
+    expect(hsv.s).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it("returns the unlocked variable's endpoint when no solution reaches the target", () => {
+    const background = parseHex("#212121") as RGBA;
+    const accent = parseHex("#003f7a") as RGBA;
+    const brightFallback = ensureContrast(accent, background, 22);
+    expect(brightFallback).toEqual({
+      ...hsvToRgb(rgbToHsv(accent.r, accent.g, accent.b).h, 0.5, 255),
+      a: 1,
+    });
+    expect(contrastRatio(brightFallback, background)).toBeLessThan(22);
+
+    const lightBackground = parseHex("#fdf6e3") as RGBA;
+    const lightAccent = parseHex("#268bd2") as RGBA;
+    const lightHsv = rgbToHsv(lightAccent.r, lightAccent.g, lightAccent.b);
+    const darkFallback = ensureContrast(lightAccent, lightBackground, 10);
+    expect(darkFallback).toEqual({
+      ...hsvToRgb(lightHsv.h, lightHsv.s, 128),
+      a: 1,
+    });
+    expect(contrastRatio(darkFallback, lightBackground)).toBeLessThan(10);
   });
 
   it("maps wheel pointer positions to hue/saturation", () => {

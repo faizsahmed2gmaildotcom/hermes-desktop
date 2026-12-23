@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Accent foreground for the secondary surface. Built-in themes inherit the
+   primary accent text unless their secondary surface needs its own value. */
+:root {
+  --secondary-accent-text: var(--primary-accent-text);
+}
+
 /* ========================================================================
    Hermes One Desktop — Clean Design System
    Dark + Light mode, no gradients, flat design
@@ -17,7 +23,7 @@
   --accent: #003f7a;
   --accent-hover: #0055a4;
   --accent-subtle: rgba(0, 63, 122, 0.15);
-  --accent-text: #006acd;
+  --primary-accent-text: #0888ff;
   --primary-yellow: #f5c518;
   --text-primary: #ececec;
   --text-primary-muted: #8e8e8e;
@@ -54,7 +60,7 @@
   --accent: #003f7a;
   --accent-hover: #002d58;
   --accent-subtle: rgba(0, 63, 122, 0.08);
-  --accent-text: #003f7a;
+  --primary-accent-text: #003f7a;
   --primary-yellow: #f5c518;
   --text-primary: #111111;
   --text-primary-muted: #737373;
@@ -91,7 +97,7 @@
   --accent: #bd93f9;
   --accent-hover: #caa9fa;
   --accent-subtle: rgba(189, 147, 249, 0.16);
-  --accent-text: #bd93f9;
+  --primary-accent-text: #bd93f9;
   --primary-yellow: #f1fa8c;
   --text-primary: #f8f8f2;
   --text-primary-muted: #8692b7;
@@ -128,7 +134,7 @@
   --accent: #88c0d0;
   --accent-hover: #8fbcbb;
   --accent-subtle: rgba(136, 192, 208, 0.16);
-  --accent-text: #88c0d0;
+  --primary-accent-text: #88c0d0;
   --primary-yellow: #ebcb8b;
   --text-primary: #eceff4;
   --text-primary-muted: #929db2;
@@ -165,7 +171,7 @@
   --accent: #61afef;
   --accent-hover: #74b9f1;
   --accent-subtle: rgba(97, 175, 239, 0.16);
-  --accent-text: #61afef;
+  --primary-accent-text: #61afef;
   --primary-yellow: #e5c07b;
   --text-primary: #d7dae0;
   --text-primary-muted: #9095a0;
@@ -202,7 +208,7 @@
   --accent: #1f6feb;
   --accent-hover: #388bfd;
   --accent-subtle: rgba(56, 139, 253, 0.16);
-  --accent-text: #58a6ff;
+  --primary-accent-text: #58a6ff;
   --primary-yellow: #d29922;
   --text-primary: #c9d1d9;
   --text-primary-muted: #777f8a;
@@ -239,7 +245,7 @@
   --accent: #66d9ef;
   --accent-hover: #7ee0f2;
   --accent-subtle: rgba(102, 217, 239, 0.16);
-  --accent-text: #66d9ef;
+  --primary-accent-text: #66d9ef;
   --primary-yellow: #e6db74;
   --text-primary: #f8f8f2;
   --text-primary-muted: #928f7f;
@@ -276,7 +282,7 @@
   --accent: #268bd2;
   --accent-hover: #3a9bdc;
   --accent-subtle: rgba(38, 139, 210, 0.16);
-  --accent-text: #2aa198;
+  --primary-accent-text: #2aa198;
   --primary-yellow: #b58900;
   --text-primary: #93a1a1;
   --text-primary-muted: #809193;
@@ -313,7 +319,7 @@
   --accent: #83a598;
   --accent-hover: #8ec07c;
   --accent-subtle: rgba(131, 165, 152, 0.16);
-  --accent-text: #83a598;
+  --primary-accent-text: #83a598;
   --primary-yellow: #fabd2f;
   --text-primary: #ebdbb2;
   --text-primary-muted: #9d8e7b;
@@ -350,7 +356,7 @@
   --accent: #7aa2f7;
   --accent-hover: #89b4fa;
   --accent-subtle: rgba(122, 162, 247, 0.16);
-  --accent-text: #7aa2f7;
+  --primary-accent-text: #7aa2f7;
   --primary-yellow: #e0af68;
   --text-primary: #c0caf5;
   --text-primary-muted: #7a83ae;
@@ -387,7 +393,7 @@
   --accent: #0969da;
   --accent-hover: #0860c9;
   --accent-subtle: rgba(9, 105, 218, 0.08);
-  --accent-text: #0969da;
+  --primary-accent-text: #0969da;
   --primary-yellow: #9a6700;
   --text-primary: #1f2328;
   --text-primary-muted: #6d757e;
@@ -424,7 +430,8 @@
   --accent: #268bd2;
   --accent-hover: #1d6fa5;
   --accent-subtle: rgba(38, 139, 210, 0.1);
-  --accent-text: #268bd2;
+  --primary-accent-text: #2076b3;
+  --secondary-accent-text: #1f71ab;
   --primary-yellow: #b58900;
   --text-primary: #586e75;
   --text-primary-muted: #5f747a;
@@ -2265,9 +2272,9 @@ body:has(.shell-vibrant),
 }
 
 .setup-provider-card.selected {
-  border-color: var(--accent-text);
+  border-color: var(--primary-accent-text);
   background: var(--accent-subtle);
-  box-shadow: inset 0 0 0 1px var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--primary-accent-text);
 }
 
 .setup-provider-logo {
@@ -2305,7 +2312,7 @@ body:has(.shell-vibrant),
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--accent-text);
+  background: var(--primary-accent-text);
   color: #fff;
 }
 
@@ -2407,7 +2414,7 @@ body:has(.shell-vibrant),
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   font-size: 13px;
   cursor: pointer;
   border: none;
@@ -2467,7 +2474,7 @@ body:has(.shell-vibrant),
 
 .setup-local-preset.active {
   border-color: var(--accent);
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   background: var(--accent-subtle);
 }
 
@@ -2613,14 +2620,6 @@ body:has(.shell-vibrant),
     in srgb,
     var(--surface-text) 48%,
     var(--surface-text-muted)
-  );
-
-  /* Accent foreground paired with this surface, so it follows bg-secondary
-     instead of the primary-calibrated --accent-text. */
-  --surface-accent-text: color-mix(
-    in srgb,
-    var(--accent) 65%,
-    var(--surface-text)
   );
 
   width: 250px;
@@ -2821,7 +2820,7 @@ body:has(.shell-vibrant),
 
 .schedule-inbox-unread-count {
   margin-inline-start: auto;
-  color: var(--surface-accent-text, var(--accent-text));
+  color: var(--secondary-accent-text, var(--primary-accent-text));
   font-variant-numeric: tabular-nums;
 }
 
@@ -2832,7 +2831,7 @@ body:has(.shell-vibrant),
 
 .sidebar-nav-item.active {
   background: var(--accent-subtle);
-  color: var(--surface-accent-text, var(--accent-text));
+  color: var(--secondary-accent-text, var(--primary-accent-text));
 }
 
 .sidebar-nav-item svg {
@@ -3085,11 +3084,11 @@ body:has(.shell-vibrant),
 }
 
 .sidebar-recent-session-dot--active {
-  color: var(--surface-accent-text, var(--accent));
+  color: var(--secondary-accent-text, var(--primary-accent-text));
 }
 
 .sidebar-recent-session-dot--loading {
-  color: var(--surface-accent-text, var(--accent));
+  color: var(--secondary-accent-text, var(--primary-accent-text));
   animation: spin 0.8s linear infinite;
 }
 
@@ -3106,7 +3105,7 @@ body:has(.shell-vibrant),
 .sidebar-recent-session.active {
   /* Active state is shown by the bullet + text color only — no filled
      background (keeps the list visually quiet). */
-  color: var(--surface-accent-text, var(--accent-text));
+  color: var(--secondary-accent-text, var(--primary-accent-text));
 }
 
 .sidebar-recent-session-title {
@@ -3223,11 +3222,6 @@ body:has(.shell-vibrant),
     var(--surface-text) 48%,
     var(--surface-text-muted)
   );
-  --surface-accent-text: color-mix(
-    in srgb,
-    var(--accent) 65%,
-    var(--surface-text)
-  );
 
   position: fixed;
   z-index: 1000;
@@ -3293,11 +3287,11 @@ body:has(.shell-vibrant),
 /* Active "Move to project" location: a soft accent fill, not a stroke. */
 .sidebar-session-menu-item.active-project {
   background: var(--accent-subtle);
-  color: var(--surface-accent-text, var(--accent-text));
+  color: var(--secondary-accent-text, var(--primary-accent-text));
 }
 
 .sidebar-session-menu-item.active-project svg {
-  color: var(--surface-accent-text, var(--accent-text));
+  color: var(--secondary-accent-text, var(--primary-accent-text));
 }
 
 .sidebar-session-menu-item svg {
@@ -3386,7 +3380,7 @@ body:has(.shell-vibrant),
 .sidebar-session-menu-check {
   flex: 0 0 auto !important;
   margin-left: auto;
-  color: var(--surface-accent-text, var(--accent-text)) !important;
+  color: var(--secondary-accent-text, var(--primary-accent-text)) !important;
 }
 
 .sidebar-session-menu-empty {
@@ -3741,7 +3735,7 @@ body:has(.shell-vibrant),
 
 .sidebar-footer-action.active {
   background: var(--accent-subtle);
-  color: var(--surface-accent-text, var(--accent-text));
+  color: var(--secondary-accent-text, var(--primary-accent-text));
 }
 
 .sidebar-footer-action svg {
@@ -4213,7 +4207,7 @@ body:has(.shell-vibrant),
 
 .profile-menu-check {
   flex-shrink: 0;
-  color: var(--accent-text, var(--accent));
+  color: var(--primary-accent-text);
 }
 
 .profile-menu-manage {
@@ -4406,7 +4400,7 @@ body:has(.shell-vibrant),
 
 .worktree-resize-handle:hover,
 .worktree-resize-handle-active {
-  background: color-mix(in srgb, var(--accent-text) 45%, transparent);
+  background: color-mix(in srgb, var(--primary-accent-text) 45%, transparent);
 }
 
 .worktree-header {
@@ -4420,7 +4414,7 @@ body:has(.shell-vibrant),
 }
 
 .worktree-header-icon {
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   flex-shrink: 0;
 }
 
@@ -4443,7 +4437,7 @@ body:has(.shell-vibrant),
   align-items: center;
   justify-content: center;
   padding: 0;
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   opacity: 1;
   background: transparent;
   border: 0;
@@ -4452,8 +4446,8 @@ body:has(.shell-vibrant),
 
 .worktree-header-action:hover {
   opacity: 1;
-  color: var(--accent-text);
-  background: color-mix(in srgb, var(--accent-text) 10%, transparent);
+  color: var(--primary-accent-text);
+  background: color-mix(in srgb, var(--primary-accent-text) 10%, transparent);
 }
 
 .worktree-header-action svg {
@@ -4881,7 +4875,7 @@ body:has(.shell-vibrant),
 }
 
 .worktree-row-file:hover .worktree-name {
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
 }
 
 /* Browser-safe Lucide file-type icons in the worktree. */
@@ -4975,7 +4969,7 @@ body:has(.shell-vibrant),
 }
 
 .folder-picker-title svg {
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
 }
 
 .folder-picker-path-row {
@@ -5010,8 +5004,8 @@ body:has(.shell-vibrant),
 }
 
 .folder-picker-input:focus {
-  border-color: var(--accent-text);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-text) 20%, transparent);
+  border-color: var(--primary-accent-text);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-accent-text) 20%, transparent);
 }
 
 .folder-picker-icon-btn {
@@ -5121,7 +5115,7 @@ body:has(.shell-vibrant),
 }
 
 .folder-picker-row-active {
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
 }
 
 .folder-picker-state {
@@ -5155,7 +5149,7 @@ body:has(.shell-vibrant),
 
 .chat-worktree-active {
   opacity: 1;
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
 }
 
 .chat-worktree-active:hover {
@@ -5923,7 +5917,7 @@ body:has(.shell-vibrant),
   background: var(--code-bg);
   border: none;
   border-top: 1px solid var(--border);
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -6007,7 +6001,7 @@ body:has(.shell-vibrant),
 }
 
 .chat-diff-hunk {
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   opacity: 0.7;
 }
 
@@ -6369,7 +6363,7 @@ body:has(.shell-vibrant),
 }
 
 .chat-bubble-agent a {
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   text-decoration: none;
 }
 
@@ -6457,7 +6451,7 @@ body:has(.shell-vibrant),
 
 .chat-queue-icon {
   flex-shrink: 0;
-  color: var(--accent, #8b7cf6);
+  color: var(--primary-accent-text, #8b7cf6);
 }
 
 .chat-queue-single {
@@ -6573,7 +6567,7 @@ body:has(.shell-vibrant),
 
 .subagent-section-icon {
   flex-shrink: 0;
-  color: var(--accent-text, #006acd);
+  color: var(--primary-accent-text, #006acd);
 }
 
 .subagent-list {
@@ -6663,7 +6657,7 @@ body:has(.shell-vibrant),
   width: 13px;
   height: 13px;
   border: 2px solid var(--border-bright, rgba(255, 255, 255, 0.1));
-  border-top-color: var(--accent-text, #006acd);
+  border-top-color: var(--primary-accent-text, #006acd);
   border-radius: 50%;
   animation: subagent-spin 0.8s linear infinite;
 }
@@ -7819,7 +7813,7 @@ body:has(.shell-vibrant),
 
 .slash-menu-item:hover .slash-menu-item-icon,
 .slash-menu-item-active .slash-menu-item-icon {
-  color: var(--accent-text, var(--surface-text));
+  color: var(--primary-accent-text, var(--surface-text));
   background: color-mix(in srgb, var(--accent) 18%, var(--surface-hover));
 }
 
@@ -8876,7 +8870,7 @@ body:has(.shell-vibrant),
 
 .chat-model-option.active {
   background: var(--accent-subtle);
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
 }
 
 .chat-model-option-label {
@@ -9095,7 +9089,7 @@ body:has(.shell-vibrant),
   white-space: nowrap;
 }
 .chat-model-row-check {
-  color: var(--accent);
+  color: var(--primary-accent-text);
   flex-shrink: 0;
 }
 .chat-model-list-empty {
@@ -9273,7 +9267,7 @@ body:has(.shell-vibrant),
   border-radius: var(--radius-sm);
   font-size: 13px;
   font-weight: 500;
-  color: var(--accent-text, var(--accent));
+  color: var(--primary-accent-text);
   cursor: pointer;
   transition: background var(--transition);
 }
@@ -9826,7 +9820,7 @@ body:has(.shell-vibrant),
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
 }
 .provider-link-btn:hover {
   color: var(--accent-hover);
@@ -10111,7 +10105,7 @@ body:has(.shell-vibrant),
   white-space: nowrap;
 }
 .provider-model-chip-label:hover {
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
 }
 .provider-model-chip-del,
 .provider-model-chip-edit {
@@ -11525,7 +11519,7 @@ body:has(.shell-vibrant),
 
 .settings-theme-option.active {
   border-color: var(--accent);
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   background: var(--accent-subtle);
 }
 
@@ -11669,8 +11663,12 @@ body:has(.shell-vibrant),
 }
 
 .settings-theme-card-check {
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   display: flex;
+}
+
+.settings-theme-add .settings-theme-card-check {
+  color: var(--secondary-accent-text, var(--primary-accent-text));
 }
 
 .settings-theme-system {
@@ -11935,7 +11933,7 @@ body:has(.shell-vibrant),
 
 .settings-language-option.active {
   background: var(--accent-subtle);
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
 }
 
 /* ========================================================================
@@ -12138,6 +12136,7 @@ body:has(.shell-vibrant),
 
 .theme-creator-title {
   margin: 0;
+  color: var(--surface-text);
 }
 
 .theme-creator-shell {
@@ -12942,7 +12941,7 @@ body:has(.shell-vibrant),
 }
 .pet-settings-card.active {
   background: var(--accent-subtle);
-  box-shadow: inset 0 0 0 1px var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--primary-accent-text);
 }
 .pet-settings-card:focus-visible {
   outline: 2px solid var(--surface-text-dim);
@@ -13253,7 +13252,7 @@ body:has(.shell-vibrant),
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--accent, #4c8dff);
+  color: var(--primary-accent-text, #4c8dff);
   background: color-mix(in srgb, var(--accent, #4c8dff) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent, #4c8dff) 32%, transparent);
 }
@@ -13329,7 +13328,7 @@ body:has(.shell-vibrant),
 }
 
 .settings-card-badge.is-update {
-  color: var(--accent, #4c8dff);
+  color: var(--primary-accent-text, #4c8dff);
   background: color-mix(in srgb, var(--accent, #4c8dff) 16%, transparent);
   border-color: transparent;
 }
@@ -13957,7 +13956,7 @@ body:has(.shell-vibrant),
   place-items: center;
   border-radius: var(--radius-sm);
   background: var(--bg-tertiary);
-  color: var(--accent);
+  color: var(--primary-accent-text);
   flex: 0 0 auto;
 }
 
@@ -13984,7 +13983,7 @@ body:has(.shell-vibrant),
   padding: 3px 8px;
   border-radius: var(--radius-sm);
   background: var(--accent-subtle);
-  color: var(--accent);
+  color: var(--primary-accent-text);
   font-size: 11px;
   font-weight: 700;
   flex: 0 0 auto;
@@ -14224,7 +14223,7 @@ body:has(.shell-vibrant),
 }
 
 .profile-wallet-recovery > svg {
-  color: var(--accent);
+  color: var(--primary-accent-text);
 }
 
 .profile-wallet-recovery p {
@@ -15360,7 +15359,7 @@ body:has(.shell-vibrant),
 
 .skills-pill.active {
   border-color: var(--accent);
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   background: var(--accent-subtle);
 }
 
@@ -15404,7 +15403,7 @@ body:has(.shell-vibrant),
 .skills-card-category {
   font-size: 11px;
   font-weight: 600;
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -15538,7 +15537,7 @@ body:has(.shell-vibrant),
 
 .skills-detail-category {
   font-size: 12px;
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -15663,7 +15662,7 @@ body:has(.shell-vibrant),
 }
 
 .discover-tab.active {
-  color: var(--accent-text, var(--accent));
+  color: var(--primary-accent-text);
   border-bottom-color: var(--accent);
 }
 
@@ -15845,7 +15844,7 @@ body:has(.shell-vibrant),
 
 .discover-card-icon {
   flex-shrink: 0;
-  color: var(--accent-text, var(--accent));
+  color: var(--primary-accent-text);
 }
 
 /* Rounded tile holding the card's lead icon — gives installed cards weight. */
@@ -15858,7 +15857,7 @@ body:has(.shell-vibrant),
   height: 30px;
   border-radius: var(--radius-md);
   background: var(--accent-subtle);
-  color: var(--accent-text, var(--accent));
+  color: var(--secondary-accent-text, var(--primary-accent-text));
 }
 
 .discover-card-name {
@@ -15878,7 +15877,7 @@ body:has(.shell-vibrant),
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: var(--accent-text, var(--accent));
+  color: var(--secondary-accent-text, var(--primary-accent-text));
   background: var(--accent-subtle);
   border-radius: 5px;
   padding: 2px 8px;
@@ -16256,7 +16255,7 @@ body:has(.shell-vibrant),
 }
 
 .schedule-inbox-item-title small {
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
 }
 
 .schedule-inbox-item-title time {
@@ -16327,7 +16326,7 @@ body:has(.shell-vibrant),
 
 .schedules-card-schedule {
   font-size: 12px;
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   font-weight: 500;
   margin-top: 2px;
 }
@@ -16674,7 +16673,7 @@ body:has(.shell-vibrant),
 .kanban-prio-chip-active {
   background: var(--accent-subtle);
   border-color: var(--accent);
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
 }
 
 .kanban-prio-bullet {
@@ -17240,7 +17239,7 @@ body:has(.shell-vibrant),
   gap: 3px;
   font-size: 10px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--primary-accent-text);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   padding: 2px 7px;
   border-radius: 10px;
@@ -17366,7 +17365,7 @@ body:has(.shell-vibrant),
 }
 
 .tools-tab.active {
-  color: var(--accent-text, var(--accent));
+  color: var(--primary-accent-text);
   border-bottom-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 9%, transparent);
 }
@@ -17385,7 +17384,7 @@ body:has(.shell-vibrant),
 }
 
 .tools-tab.active .tools-tab-count {
-  color: var(--accent-text, var(--accent));
+  color: var(--primary-accent-text);
   background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
@@ -17595,7 +17594,7 @@ body:has(.shell-vibrant),
   background: color-mix(in srgb, var(--surface-text) 8%, transparent);
 }
 .mcp-transport.is-http {
-  color: var(--accent-text, var(--accent));
+  color: var(--primary-accent-text);
   background: color-mix(in srgb, var(--accent, #4c8dff) 16%, transparent);
 }
 .mcp-cmd {
@@ -18606,11 +18605,11 @@ body:has(.shell-vibrant),
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--accent-text) 10%, transparent);
+  background: color-mix(in srgb, var(--primary-accent-text) 10%, transparent);
 }
 
 .follow-us-x-icon {
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
 }
 
 .follow-us-description {
@@ -18747,7 +18746,7 @@ body:has(.shell-vibrant),
 .models-card-provider {
   font-size: 10px;
   font-weight: 600;
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   background: var(--accent-subtle);
   padding: 2px 8px;
   border-radius: 10px;
@@ -19128,7 +19127,7 @@ body:has(.shell-vibrant),
   width: 32px;
   height: 32px;
   border: 3px solid var(--border-bright);
-  border-top-color: var(--accent-text);
+  border-top-color: var(--primary-accent-text);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -19434,7 +19433,7 @@ body:has(.shell-vibrant),
 
 .kanban-board-chip-active {
   background: var(--accent-subtle);
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   border-color: var(--accent-subtle);
 }
 
@@ -19442,7 +19441,7 @@ body:has(.shell-vibrant),
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: var(--accent-text);
+  background: var(--primary-accent-text);
 }
 
 .kanban-board-count {
@@ -19736,7 +19735,7 @@ body:has(.shell-vibrant),
   height: 18px;
   border-radius: 999px;
   background: var(--accent-subtle);
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
   font-size: 9px;
   font-weight: 700;
   flex-shrink: 0;
@@ -19791,7 +19790,7 @@ body:has(.shell-vibrant),
 
 .kanban-pill-prio {
   background: var(--accent-subtle);
-  color: var(--accent-text);
+  color: var(--primary-accent-text);
 }
 
 .kanban-pill-readonly {
@@ -20005,7 +20004,7 @@ body:has(.shell-vibrant),
 /* Active state for the "show archived" toolbar toggle. */
 .kanban-toggle-active {
   background: var(--accent-subtle) !important;
-  color: var(--accent-text) !important;
+  color: var(--primary-accent-text) !important;
   border-color: var(--accent-subtle) !important;
 }
 
@@ -20118,7 +20117,7 @@ body:has(.shell-vibrant),
 
 .web-preview-resize-handle:hover,
 .web-preview-resize-handle-active {
-  background: color-mix(in srgb, var(--accent-text) 45%, transparent);
+  background: color-mix(in srgb, var(--primary-accent-text) 45%, transparent);
 }
 
 .web-preview-header {
@@ -20370,12 +20369,12 @@ body:has(.shell-vibrant),
 
 .web-preview-btn-active {
   background: color-mix(in srgb, var(--accent) 15%, transparent) !important;
-  color: var(--accent) !important;
+  color: var(--primary-accent-text) !important;
 }
 
 .web-preview-btn-active:hover:not(:disabled) {
   background: color-mix(in srgb, var(--accent) 25%, transparent) !important;
-  color: var(--accent) !important;
+  color: var(--primary-accent-text) !important;
 }
 
 /* ── Shared glass for the remaining modals ──
