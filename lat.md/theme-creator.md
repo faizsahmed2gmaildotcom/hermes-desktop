@@ -20,7 +20,7 @@ Simple mode starts on. Turning it off enables the dropdowns and leaves the slots
 
 Each picker's style menu lists the editable tokens from [[src/renderer/src/assets/main.css]] while hiding all three current targets and [[src/renderer/src/theme/tokens.ts#THEME_CREATOR_HIDDEN_TOKENS]].
 
-The two hidden tokens are `primary-accent-text` and `secondary-accent-text`. The two paired hover labels are **Primary hover background** and **Secondary hover background**.
+The five hidden tokens are `primary-accent-text`, `secondary-accent-text`, `success-bg`, `error-bg`, and `warning-bg`. The three status backgrounds remain in the palette and derive from the resolved status colour, but cannot be assigned to a picker. The two paired hover labels are **Primary hover background** and **Secondary hover background**.
 
 The trigger always names the current selection: the simple-mode alias while simple mode is on, the human token label in advanced mode. Labels come from [[src/renderer/src/theme/tokens.ts#TOKEN_LABELS]] with the raw token as fallback, and every list is sorted Z→A by label. The menu reuses the extracted [[src/renderer/src/components/common/SelectMenu.tsx#SelectMenu]] and its `.settings-language-*` styling, which the language pane now shares.
 

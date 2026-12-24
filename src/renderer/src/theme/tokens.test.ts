@@ -66,8 +66,11 @@ describe("theme token registry", () => {
     expect(tokenLabel("text-secondary-muted")).toBe("Secondary muted text");
     expect(tokenLabel("selection")).toBe("Selection");
     expect([...THEME_CREATOR_HIDDEN_TOKENS].sort()).toEqual([
+      "error-bg",
       "primary-accent-text",
       "secondary-accent-text",
+      "success-bg",
+      "warning-bg",
     ]);
   });
 
@@ -304,7 +307,7 @@ describe("auto-set derivation", () => {
     expect(on.colors.success.b).toBeGreaterThan(off.colors.success.b);
   });
 
-  it("derives status backgrounds from their foreground", () => {
+  it("derives status backgrounds from their foreground, including tinted statuses", () => {
     const { colors } = resolvePalette(darkStates());
     expect(colors["success-bg"]).toMatchObject({
       r: colors.success.r,
@@ -314,6 +317,27 @@ describe("auto-set derivation", () => {
     expect(colors["success-bg"].a).toBeCloseTo(0.14);
     expect(colors["error-bg"].a).toBeCloseTo(0.12);
     expect(colors["warning-bg"].a).toBeCloseTo(0.14);
+
+    const tinted = resolvePalette(
+      darkStates({
+        success: { auto: true, manual: hsva("#22C55E") },
+        error: { auto: true, manual: hsva("#EF4444") },
+        warning: { auto: true, manual: hsva("#F59E0B") },
+      }),
+    ).colors;
+    for (const [bg, status, alpha] of [
+      ["success-bg", "success", 0.14],
+      ["error-bg", "error", 0.12],
+      ["warning-bg", "warning", 0.14],
+    ] as const) {
+      expect(tinted[bg]).toMatchObject({
+        r: tinted[status].r,
+        g: tinted[status].g,
+        b: tinted[status].b,
+      });
+      expect(tinted[bg].a).toBeCloseTo(alpha);
+      expect(tinted[bg]).not.toEqual(colors[bg]);
+    }
   });
 
   it("makes primary yellow follow warning, including manual edits", () => {

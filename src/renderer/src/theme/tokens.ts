@@ -125,6 +125,9 @@ export const ACCENT_TINT_AMOUNT = 0.35;
 export const THEME_CREATOR_HIDDEN_TOKENS: ReadonlySet<ThemeToken> = new Set([
   "primary-accent-text",
   "secondary-accent-text",
+  "success-bg",
+  "error-bg",
+  "warning-bg",
 ]);
 
 /** Auto-set text targets: normal text meets WCAG AA against its surface. */

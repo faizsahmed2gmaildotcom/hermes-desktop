@@ -12,6 +12,8 @@ The paired hover tokens derive independently too: `primary-hover` mixes 10% of `
 
 `primary-accent-text` derives from `accent` through [[src/renderer/src/theme/color.ts#ensureContrast]], which solves brightness by monotone binary search until it reaches 4.5:1 against `bg-primary` while preserving hue and keeping saturation as high as possible. When brightness reaches its limit it unlocks saturation down to the `minSaturation` floor; if neither can reach the target, it returns the candidate at that variable's endpoint. Built-in palettes ship hand-tuned values that meet the same target (Dark uses `#0888ff`, Solarized Light uses `#2076b3`); manual values in the Theme Creator remain unrestricted. [[src/renderer/src/theme/tokens.ts#derive]] independently derives `secondary-accent-text` right beneath it from `accent` against `bg-secondary`, so changing either background does not shift the accent foreground on the other surface. Both accent-text tokens are editable but hidden from the Theme Creator style dropdowns through [[src/renderer/src/theme/tokens.ts#THEME_CREATOR_HIDDEN_TOKENS]].
 
+The status backgrounds `success-bg`, `error-bg`, and `warning-bg` are also hidden through [[src/renderer/src/theme/tokens.ts#THEME_CREATOR_HIDDEN_TOKENS]]. They remain in [[src/renderer/src/theme/tokens.ts#THEME_TOKENS]] and always derive from the resolved `success`, `error`, and `warning` colours with their light/dark alpha formulas, including when Auto-set tints those status colours with the accent.
+
 `text-secondary` no longer carries the old dimmed role. Old dimmed text is represented by `--surface-text-dim`, a derived context colour rather than an editable token:
 
 ```
