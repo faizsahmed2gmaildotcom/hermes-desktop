@@ -221,6 +221,16 @@ describe("surface text tokens across the renderer", () => {
     }
   });
 
+  it("colors the Theme Creator title with its secondary surface text", () => {
+    const rule = rules.find(
+      (candidate) => candidate.selector === ".theme-creator-title",
+    );
+    expect(rule).toBeDefined();
+    expect(rule?.body.replace(/\s+/g, " ")).toContain(
+      "color: var(--surface-text);",
+    );
+  });
+
   it("pairs accent text with secondary surfaces", () => {
     const declaresAlias = rules.some(
       (candidate) =>
@@ -242,6 +252,7 @@ describe("surface text tokens across the renderer", () => {
       ".sidebar-footer-action.active",
       ".discover-card-iconwrap",
       ".discover-card-badge",
+      ".settings-theme-add .settings-theme-card-check",
     ];
     for (const selector of accentRules) {
       const rule = rules.find((candidate) => candidate.selector === selector);

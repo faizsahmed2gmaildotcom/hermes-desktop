@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { Toggle } from "../common/Toggle";
-import { useTheme } from "../ThemeProvider";
+import ThemeCreator from "./theme-creator/ThemeCreator";
+import { CUSTOM_THEME_ID, useTheme } from "../ThemeProvider";
 import { useFont } from "../FontProvider";
 import { THEMES, FONT_OPTIONS } from "../../constants";
 import { useI18n } from "../useI18n";
@@ -18,6 +19,8 @@ export default function AppearancePane(): React.JSX.Element {
   const { theme, setTheme, rounded, setRounded } = useTheme();
   const { font, setFont } = useFont();
   const [showAllThemes, setShowAllThemes] = useState(false);
+  // The creator keeps its draft in memory for the life of the pane.
+  const [creatorOpen, setCreatorOpen] = useState(false);
   // Hardware acceleration is fixed pre-ready, so a changed preference only
   // applies after a relaunch; `savedPref` tracks what's on disk, `bootPref`
   // what this process actually launched with (to decide the restart prompt).
@@ -58,6 +61,7 @@ export default function AppearancePane(): React.JSX.Element {
   const visibleThemes = showAllThemes
     ? THEMES
     : THEMES.slice(0, THEME_PREVIEW_COUNT);
+  const creatorActive = theme === CUSTOM_THEME_ID;
 
   return (
     <div className="settings-modal-pane">
@@ -103,8 +107,25 @@ export default function AppearancePane(): React.JSX.Element {
               {t("settings.theme.more", { count: hiddenThemeCount })}
             </button>
           )}
+          {showAllThemes && (
+            <button
+              type="button"
+              className={`settings-theme-card settings-theme-add ${creatorActive ? "active" : ""}`}
+              onClick={() => setCreatorOpen(true)}
+              aria-label={t("settings.theme.creator.title")}
+            >
+              {creatorActive && (
+                <span className="settings-theme-card-check">
+                  <Check size={14} />
+                </span>
+              )}
+              <Plus size={50} />
+            </button>
+          )}
         </div>
       </div>
+
+      <ThemeCreator open={creatorOpen} onOpenChange={setCreatorOpen} />
 
       {/* Grouped preferences — one card, row dividers, control on the right. */}
       <div className="settings-group">

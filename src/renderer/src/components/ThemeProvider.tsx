@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import {
   DEFAULT_DARK_THEME,
   DEFAULT_LIGHT_THEME,
@@ -6,11 +12,18 @@ import {
   THEMES,
   THEME_STORAGE_KEY as STORAGE_KEY,
 } from "../constants";
+import { isLightColor, rgbaToCss } from "../theme/color";
+import { THEME_TOKENS, type ResolvedPalette } from "../theme/tokens";
 
 const THEME_APPEARANCE = new Map(THEMES.map((t) => [t.id, t.appearance]));
 
+/** Id of the Theme Creator's memory-only palette; never written to storage. */
+export const CUSTOM_THEME_ID = "custom";
+
 /** "system" follows the OS preference; any other value is a theme id. */
 type Theme = "system" | string;
+
+type CustomPalette = Pick<ResolvedPalette, "colors">;
 
 interface ThemeContextValue {
   /** The user's selection: "system" or a specific theme id. */
@@ -20,6 +33,8 @@ interface ThemeContextValue {
   /** Dark/light for native chrome and artwork, derived from the palette. */
   resolvedAppearance: ThemeAppearance;
   setTheme: (theme: Theme) => void;
+  /** Applies a draft palette as inline variables and selects it. */
+  applyCustomPalette: (palette: CustomPalette) => void;
   /** Whether corners are rounded (radius tokens) or squared off (0). */
   rounded: boolean;
   setRounded: (rounded: boolean) => void;
@@ -30,6 +45,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   resolved: DEFAULT_DARK_THEME,
   resolvedAppearance: "dark",
   setTheme: () => {},
+  applyCustomPalette: () => {},
   rounded: true,
   setRounded: () => {},
 });
@@ -58,6 +74,9 @@ export function ThemeProvider({
     return DEFAULT_DARK_THEME;
   });
   const [resolved, setResolved] = useState<string>(() => resolve(theme));
+  const [customPalette, setCustomPalette] = useState<CustomPalette | null>(
+    null,
+  );
   const [rounded, setRoundedState] = useState<boolean>(
     () => localStorage.getItem(RADIUS_STORAGE_KEY) !== "false",
   );
@@ -67,13 +86,23 @@ export function ThemeProvider({
     localStorage.setItem(STORAGE_KEY, next);
   }
 
+  const applyCustomPalette = useCallback((palette: CustomPalette): void => {
+    setCustomPalette(palette);
+    // Memory-only by design: the stored id stays on the last built-in theme.
+    setThemeState(CUSTOM_THEME_ID);
+  }, []);
+
   function setRounded(next: boolean): void {
     setRoundedState(next);
     localStorage.setItem(RADIUS_STORAGE_KEY, String(next));
   }
 
   const resolvedAppearance: ThemeAppearance =
-    THEME_APPEARANCE.get(resolved) ?? "dark";
+    theme === CUSTOM_THEME_ID && customPalette
+      ? isLightColor(customPalette.colors["bg-primary"])
+        ? "light"
+        : "dark"
+      : (THEME_APPEARANCE.get(resolved) ?? "dark");
 
   // Listen for system preference changes
   useEffect(() => {
@@ -96,6 +125,18 @@ export function ThemeProvider({
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", resolved);
   }, [resolved]);
+
+  // Custom palettes ride on inline properties: no CSS block exists for
+  // `data-theme="custom"`, so every token is written (and cleared on exit).
+  useEffect(() => {
+    const style = document.documentElement.style;
+    for (const token of THEME_TOKENS) style.removeProperty(`--${token}`);
+    if (theme === CUSTOM_THEME_ID && customPalette) {
+      for (const token of THEME_TOKENS) {
+        style.setProperty(`--${token}`, rgbaToCss(customPalette.colors[token]));
+      }
+    }
+  }, [theme, customPalette]);
 
   // Keep the native window appearance (macOS vibrancy material tone) in step
   // with the theme. "System" passes through so its prefers-color-scheme still
@@ -121,6 +162,7 @@ export function ThemeProvider({
         resolved,
         resolvedAppearance,
         setTheme,
+        applyCustomPalette,
         rounded,
         setRounded,
       }}
