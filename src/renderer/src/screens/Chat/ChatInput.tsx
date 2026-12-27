@@ -42,6 +42,8 @@ import { ContextGauge, type ContextUsage } from "./ContextGauge";
 import type { Attachment } from "../../../../shared/attachments";
 
 const ATTACHMENT_DRAG_TYPE = "application/x-hermes-composer-attachment";
+// BorderBeam re-runs effects whenever its children prop identity changes.
+const BEAM_SURFACE = <span className="chat-input-beam-surface" />;
 
 interface AttachmentDrag {
   sourceId: string;
@@ -1052,7 +1054,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
             strength={0.7}
             theme={beamTheme}
           >
-            <span className="chat-input-beam-surface" />
+            {BEAM_SURFACE}
           </BorderBeam>
         </div>
       </>

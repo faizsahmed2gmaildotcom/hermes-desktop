@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 import {
@@ -81,10 +82,10 @@ export function ThemeProvider({
     () => localStorage.getItem(RADIUS_STORAGE_KEY) !== "false",
   );
 
-  function setTheme(next: Theme): void {
+  const setTheme = useCallback((next: Theme): void => {
     setThemeState(next);
     localStorage.setItem(STORAGE_KEY, next);
-  }
+  }, []);
 
   const applyCustomPalette = useCallback((palette: CustomPalette): void => {
     setCustomPalette(palette);
@@ -92,10 +93,10 @@ export function ThemeProvider({
     setThemeState(CUSTOM_THEME_ID);
   }, []);
 
-  function setRounded(next: boolean): void {
+  const setRounded = useCallback((next: boolean): void => {
     setRoundedState(next);
     localStorage.setItem(RADIUS_STORAGE_KEY, String(next));
-  }
+  }, []);
 
   const resolvedAppearance: ThemeAppearance =
     theme === CUSTOM_THEME_ID && customPalette
@@ -155,18 +156,31 @@ export function ThemeProvider({
     );
   }, [rounded]);
 
+  // Keep the context stable while only the inline palette changes; otherwise
+  // every drag re-renders every consumer even when appearance is unchanged.
+  const contextValue = useMemo<ThemeContextValue>(
+    () => ({
+      theme,
+      resolved,
+      resolvedAppearance,
+      setTheme,
+      applyCustomPalette,
+      rounded,
+      setRounded,
+    }),
+    [
+      theme,
+      resolved,
+      resolvedAppearance,
+      setTheme,
+      applyCustomPalette,
+      rounded,
+      setRounded,
+    ],
+  );
+
   return (
-    <ThemeContext.Provider
-      value={{
-        theme,
-        resolved,
-        resolvedAppearance,
-        setTheme,
-        applyCustomPalette,
-        rounded,
-        setRounded,
-      }}
-    >
+    <ThemeContext.Provider value={contextValue}>
       {children}
     </ThemeContext.Provider>
   );

@@ -252,18 +252,13 @@ export function NumberField({
 }: NumberFieldProps): React.JSX.Element {
   const format = (next: number): string =>
     decimals > 0 ? next.toFixed(decimals) : String(Math.round(next));
-  const [draft, setDraft] = useState(() => format(value));
+  const [draft, setDraft] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
+  const display = focused ? (draft ?? format(value)) : format(value);
 
-  useEffect(() => {
-    if (!focused) setDraft(format(value));
-    // `format` only depends on `decimals`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, focused, decimals]);
-
-  const parsed = Number(draft.trim());
+  const parsed = Number(display.trim());
   const invalid =
-    draft.trim() === "" ||
+    display.trim() === "" ||
     !Number.isFinite(parsed) ||
     parsed < min ||
     parsed > max;
@@ -273,11 +268,14 @@ export function NumberField({
       type="text"
       inputMode={decimals > 0 ? "decimal" : "numeric"}
       className={`theme-creator-field ${invalid ? "is-invalid" : ""}`}
-      value={draft}
+      value={display}
       aria-label={label}
       aria-invalid={invalid}
       disabled={disabled}
-      onFocus={() => setFocused(true)}
+      onFocus={() => {
+        setFocused(true);
+        setDraft(format(value));
+      }}
       onChange={(event) => {
         const nextDraft = event.target.value;
         setDraft(nextDraft);
@@ -292,16 +290,15 @@ export function NumberField({
         }
       }}
       onBlur={() => {
-        setFocused(false);
-        const next = Number(draft.trim());
-        if (draft.trim() !== "" && Number.isFinite(next)) {
-          const bounded = clamp(Math.round(next / step) * step, min, max);
-          const normalized = Number(bounded.toFixed(decimals));
-          setDraft(format(normalized));
-          onChange(normalized);
-        } else {
-          setDraft(format(value));
+        if (draft !== null) {
+          const next = Number(draft.trim());
+          if (draft.trim() !== "" && Number.isFinite(next)) {
+            const bounded = clamp(Math.round(next / step) * step, min, max);
+            onChange(Number(bounded.toFixed(decimals)));
+          }
         }
+        setFocused(false);
+        setDraft(null);
       }}
     />
   );
@@ -322,14 +319,10 @@ export function HexField({
   disabled = false,
 }: HexFieldProps): React.JSX.Element {
   const current = rgbaToHexDigits(rgba);
-  const [draft, setDraft] = useState(current);
+  const [draft, setDraft] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
-
-  useEffect(() => {
-    if (!focused) setDraft(current);
-  }, [current, focused]);
-
-  const parsed = parseHex(draft);
+  const display = focused ? (draft ?? current) : current;
+  const parsed = parseHex(display);
 
   return (
     <div className="theme-creator-hex">
@@ -341,12 +334,15 @@ export function HexField({
         className={`theme-creator-field theme-creator-hex-input ${
           parsed ? "" : "is-invalid"
         }`}
-        value={draft}
+        value={display}
         maxLength={6}
         aria-label={label}
         aria-invalid={parsed === null}
         disabled={disabled}
-        onFocus={() => setFocused(true)}
+        onFocus={() => {
+          setFocused(true);
+          setDraft(current);
+        }}
         onChange={(event) => {
           const next = event.target.value.replace(/^#/, "").toUpperCase();
           setDraft(next);
@@ -354,14 +350,12 @@ export function HexField({
           if (color) onChange({ ...color, a: rgba.a });
         }}
         onBlur={() => {
-          setFocused(false);
-          const color = parseHex(draft);
-          if (color) {
-            setDraft(rgbaToHexDigits(color));
-            onChange({ ...color, a: rgba.a });
-          } else {
-            setDraft(current);
+          if (draft !== null) {
+            const color = parseHex(draft);
+            if (color) onChange({ ...color, a: rgba.a });
           }
+          setFocused(false);
+          setDraft(null);
         }}
       />
     </div>

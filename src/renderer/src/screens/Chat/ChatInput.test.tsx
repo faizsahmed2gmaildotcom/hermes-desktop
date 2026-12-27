@@ -12,6 +12,10 @@ import type { AppLocale } from "../../../../shared/i18n";
 const { locale } = vi.hoisted(() => ({
   locale: { current: "en" as AppLocale },
 }));
+const beamProbe = vi.hoisted(() => ({
+  children: null as unknown,
+  renders: 0,
+}));
 vi.mock("border-beam", () => ({
   BorderBeam: ({
     children,
@@ -28,19 +32,23 @@ vi.mock("border-beam", () => ({
     strength?: number;
     theme?: string;
   }> &
-    HTMLAttributes<HTMLDivElement>) => (
-    <div
-      {...htmlProps}
-      className={className}
-      data-testid="chat-input-beam"
-      data-size={size}
-      data-color-variant={colorVariant}
-      data-strength={strength}
-      data-theme={theme}
-    >
-      {children}
-    </div>
-  ),
+    HTMLAttributes<HTMLDivElement>) => {
+    beamProbe.children = children;
+    beamProbe.renders += 1;
+    return (
+      <div
+        {...htmlProps}
+        className={className}
+        data-testid="chat-input-beam"
+        data-size={size}
+        data-color-variant={colorVariant}
+        data-strength={strength}
+        data-theme={theme}
+      >
+        {children}
+      </div>
+    );
+  },
 }));
 
 // ChatInput pulls translations through useI18n (which requires the i18next
@@ -123,6 +131,18 @@ describe("ChatInput — border beam", () => {
     expect(shell).toHaveClass("chat-input-shell");
     expect(shell).toContainElement(textarea);
     expect(shell?.querySelector(".chat-input-toolbar")).not.toBeNull();
+  });
+
+  // @lat: [[chat-input#Animated composer border#Keeps the beam surface child stable]]
+  it("keeps the beam surface child stable across composer rerenders", () => {
+    const { rerender } = renderInput();
+    const firstChildren = beamProbe.children;
+    const firstRenders = beamProbe.renders;
+
+    rerender();
+
+    expect(beamProbe.renders).toBeGreaterThan(firstRenders);
+    expect(beamProbe.children).toBe(firstChildren);
   });
 });
 

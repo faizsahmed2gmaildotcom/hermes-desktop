@@ -16,9 +16,16 @@ function palette(background: RGBA): { colors: Record<ThemeToken, RGBA> } {
   return { colors };
 }
 
-function Probe({ background }: { background: RGBA }): React.JSX.Element {
+function Probe({
+  background,
+  onRender,
+}: {
+  background: RGBA;
+  onRender?: () => void;
+}): React.JSX.Element {
   const { theme, resolved, resolvedAppearance, setTheme, applyCustomPalette } =
     useTheme();
+  onRender?.();
   return (
     <div>
       <span data-testid="theme">{theme}</span>
@@ -26,6 +33,9 @@ function Probe({ background }: { background: RGBA }): React.JSX.Element {
       <span data-testid="appearance">{resolvedAppearance}</span>
       <button onClick={() => applyCustomPalette(palette(background))}>
         apply
+      </button>
+      <button onClick={() => applyCustomPalette(palette(LIGHT_BACKGROUND))}>
+        apply light
       </button>
       <button onClick={() => setTheme("light")}>light</button>
     </div>
@@ -114,5 +124,37 @@ describe("ThemeProvider custom palettes", () => {
     fireEvent.click(screen.getByText("apply"));
 
     expect(screen.getByTestId("appearance")).toHaveTextContent("dark");
+  });
+
+  it("does not rerender consumers when only the custom palette changes", () => {
+    let renders = 0;
+    render(
+      <ThemeProvider>
+        <Probe background={DARK_BACKGROUND} onRender={() => (renders += 1)} />
+      </ThemeProvider>,
+    );
+    fireEvent.click(screen.getByText("apply"));
+    const settled = renders;
+
+    fireEvent.click(screen.getByText("apply"));
+
+    expect(renders).toBe(settled);
+    expect(screen.getByTestId("resolved")).toHaveTextContent(CUSTOM_THEME_ID);
+  });
+
+  it("rerenders consumers when the custom palette changes appearance", () => {
+    let renders = 0;
+    render(
+      <ThemeProvider>
+        <Probe background={DARK_BACKGROUND} onRender={() => (renders += 1)} />
+      </ThemeProvider>,
+    );
+    fireEvent.click(screen.getByText("apply"));
+    const settled = renders;
+
+    fireEvent.click(screen.getByText("apply light"));
+
+    expect(renders).toBeGreaterThan(settled);
+    expect(screen.getByTestId("appearance")).toHaveTextContent("light");
   });
 });

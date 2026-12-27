@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ReactNode } from "react";
-import { ThemeProvider } from "../../ThemeProvider";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useState, type ReactNode } from "react";
+import { ThemeProvider, useTheme } from "../../ThemeProvider";
 import ThemeCreator from "./ThemeCreator";
 
 const translations = vi.hoisted(
@@ -99,7 +99,34 @@ function alphaFields(): HTMLInputElement[] {
   }) as HTMLInputElement[];
 }
 
+function verticalPointer(
+  slider: HTMLElement,
+): (type: string, clientY: number) => void {
+  vi.spyOn(slider, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, 20, 255),
+  );
+  slider.setPointerCapture = vi.fn();
+  slider.hasPointerCapture = vi.fn(() => true);
+  return (type, clientY) => {
+    const event = new MouseEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      clientX: 10,
+      clientY,
+    });
+    fireEvent(slider, Object.assign(event, { pointerId: 1, isPrimary: true }));
+  };
+}
+
+function background(): string {
+  return document.documentElement.style.getPropertyValue("--bg-primary");
+}
+
 describe("Theme Creator", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.removeAttribute("style");
@@ -256,6 +283,7 @@ describe("Theme Creator", () => {
     // @lat: [[theme-creator#Controls]]
     const hex = hexFields()[0];
     expect(hex).toHaveValue("212121");
+    fireEvent.focus(hex);
     fireEvent.change(hex, { target: { value: "ZZZZZZ" } });
     expect(hex).toHaveAttribute("aria-invalid", "true");
     fireEvent.blur(hex);
@@ -264,6 +292,7 @@ describe("Theme Creator", () => {
 
     const brightness = brightnessFields()[0];
     expect(brightness).toHaveValue("33");
+    fireEvent.focus(brightness);
     fireEvent.change(brightness, { target: { value: "300" } });
     expect(brightness).toHaveAttribute("aria-invalid", "true");
     fireEvent.blur(brightness);
@@ -286,5 +315,138 @@ describe("Theme Creator", () => {
     expect(wheel).toHaveAttribute("aria-valuenow", "0");
     fireEvent.keyDown(wheel, { key: "ArrowRight" });
     expect(wheel).toHaveAttribute("aria-valuenow", "1");
+  });
+
+  it("applies a continuous pointer drag without a nested update warning", () => {
+    // @lat: [[theme-creator#Live application]]
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const slider = screen.getAllByRole("slider", { name: "Brightness" })[0];
+    const pointer = verticalPointer(slider);
+
+    pointer("pointerdown", 200);
+    for (let y = 199; y >= 120; y -= 1) pointer("pointermove", y);
+    pointer("pointermove", 155);
+
+    expect(slider).toHaveAttribute("aria-valuenow", "100");
+    expect(background()).toBe("rgba(100, 100, 100, 1)");
+    expect(
+      errorSpy.mock.calls.map((args) => String(args[0])).join("\n"),
+    ).not.toContain("Maximum update depth exceeded");
+  });
+
+  it("suppresses repeated pointer input with the same normalised colour", () => {
+    // @lat: [[theme-creator#Live application]]
+    const slider = screen.getAllByRole("slider", { name: "Brightness" })[0];
+    const pointer = verticalPointer(slider);
+    pointer("pointerdown", 155);
+    const setPropertySpy = vi.spyOn(
+      document.documentElement.style,
+      "setProperty",
+    );
+
+    pointer("pointermove", 155);
+    pointer("pointermove", 155);
+
+    expect(setPropertySpy).not.toHaveBeenCalled();
+    expect(background()).toBe("rgba(100, 100, 100, 1)");
+  });
+
+  it("updates unfocused numeric and hex fields from the current palette", () => {
+    // @lat: [[theme-creator#Controls]]
+    const slider = screen.getAllByRole("slider", { name: "Brightness" })[0];
+    const pointer = verticalPointer(slider);
+
+    pointer("pointerdown", 155);
+
+    expect(brightnessFields()[0]).toHaveValue("100");
+    expect(hexFields()[0]).toHaveValue("646464");
+  });
+
+  it("keeps focused numeric and hex drafts isolated until blur", () => {
+    // @lat: [[theme-creator#Controls]]
+    const slider = screen.getAllByRole("slider", { name: "Brightness" })[0];
+    const pointer = verticalPointer(slider);
+    const brightness = brightnessFields()[0];
+    const hex = hexFields()[0];
+
+    fireEvent.focus(brightness);
+    fireEvent.change(brightness, { target: { value: "77" } });
+    expect(background()).toBe("rgba(77, 77, 77, 1)");
+
+    pointer("pointerdown", 155);
+    expect(brightness).toHaveValue("77");
+    expect(background()).toBe("rgba(100, 100, 100, 1)");
+    fireEvent.blur(brightness);
+    expect(brightness).toHaveValue("77");
+    expect(background()).toBe("rgba(77, 77, 77, 1)");
+
+    fireEvent.focus(hex);
+    fireEvent.change(hex, { target: { value: "0000ff" } });
+    expect(hex).toHaveValue("0000FF");
+    expect(background()).toBe("rgba(0, 0, 255, 1)");
+
+    pointer("pointermove", 200);
+    expect(hex).toHaveValue("0000FF");
+    expect(background()).toBe("rgba(0, 0, 55, 1)");
+    fireEvent.blur(hex);
+    expect(hex).toHaveValue("0000FF");
+    expect(background()).toBe("rgba(0, 0, 255, 1)");
+  });
+
+  it("applies palette changes for target assignment and Auto-set", () => {
+    // @lat: [[theme-creator#Auto-set]]
+    const setPropertySpy = vi.spyOn(
+      document.documentElement.style,
+      "setProperty",
+    );
+
+    selectTarget(0, "Tertiary background");
+    expect(setPropertySpy).toHaveBeenCalled();
+    setPropertySpy.mockClear();
+
+    fireEvent.click(screen.getByRole("switch", { name: "Auto-set" }));
+    expect(setPropertySpy).toHaveBeenCalled();
+  });
+
+  it("reapplies the stored draft when reopened after a built-in theme", () => {
+    // @lat: [[theme-creator#Theme creator]]
+    cleanup();
+
+    function Harness(): React.JSX.Element {
+      const { setTheme } = useTheme();
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            open-creator
+          </button>
+          <button type="button" onClick={() => setTheme("light")}>
+            built-in
+          </button>
+          <ThemeCreator open={open} onOpenChange={setOpen} />
+        </>
+      );
+    }
+
+    render(
+      <ThemeProvider>
+        <Harness />
+      </ThemeProvider>,
+    );
+
+    fireEvent.click(screen.getByText("open-creator"));
+    fireEvent.change(hexFields()[0], { target: { value: "0000FF" } });
+    expect(background()).toBe("rgba(0, 0, 255, 1)");
+
+    fireEvent.click(screen.getByText("close"));
+    expect(background()).toBe("rgba(0, 0, 255, 1)");
+
+    fireEvent.click(screen.getByText("built-in"));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(background()).toBe("");
+
+    fireEvent.click(screen.getByText("open-creator"));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("custom");
+    expect(background()).toBe("rgba(0, 0, 255, 1)");
   });
 });

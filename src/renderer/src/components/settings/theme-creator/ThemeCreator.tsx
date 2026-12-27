@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { AppModal, AppModalTitle } from "../../modal/AppModal";
 import { Toggle } from "../../common/Toggle";
@@ -41,6 +41,10 @@ function initialStates(): Map<ThemeToken, TokenState> {
   return states;
 }
 
+function sameHsva(a: HSVA, b: HSVA): boolean {
+  return a.h === b.h && a.s === b.s && a.v === b.v && a.a === b.a;
+}
+
 /** Three-column color editor. Draft-only: no save, name, or persistence yet. */
 export default function ThemeCreator({
   open,
@@ -52,13 +56,21 @@ export default function ThemeCreator({
   const [targets, setTargets] = useState<ThemeToken[]>([...SEED_TOKENS]);
   const [states, setStates] =
     useState<Map<ThemeToken, TokenState>>(initialStates);
+  const statesRef = useRef(states);
 
   const palette = useMemo(() => resolvePalette(states), [states]);
 
-  // Opening applies the draft at once; every later edit re-applies it.
+  // Edits update the draft and provider in the same event; no drag-time effect.
+  const commitStates = (next: Map<ThemeToken, TokenState>): void => {
+    statesRef.current = next;
+    setStates(next);
+    if (open) applyCustomPalette(resolvePalette(next));
+  };
+
+  // Reapply the stored draft only when the creator opens.
   useEffect(() => {
-    if (open) applyCustomPalette(palette);
-  }, [open, palette, applyCustomPalette]);
+    if (open) applyCustomPalette(resolvePalette(statesRef.current));
+  }, [open, applyCustomPalette]);
 
   const simpleLabels: Record<SeedToken, string> = {
     "bg-primary": t("settings.theme.creator.appearance"),
@@ -76,56 +88,56 @@ export default function ThemeCreator({
     );
 
   const selectTarget = (index: number, token: ThemeToken): void => {
-    setStates((previous) => {
-      if (previous.has(token)) return previous;
+    const previous = statesRef.current;
+    if (!previous.has(token)) {
       const next = new Map(previous);
       next.set(token, createInitialTokenState(token, previous));
-      return next;
-    });
-    setTargets((previous) => {
-      const next = [...previous];
+      commitStates(next);
+    }
+    setTargets((previousTargets) => {
+      const next = [...previousTargets];
       next[index] = token;
       return next;
     });
   };
 
   const updateColor = (token: ThemeToken, next: HSVA): void => {
-    setStates((previous) => {
-      const map = new Map(previous);
-      map.set(token, {
-        auto: false,
-        manual: normalizeHsvaForToken(token, next),
-      });
-      return map;
-    });
+    const previous = statesRef.current;
+    const normalized = normalizeHsvaForToken(token, next);
+    const current = previous.get(token);
+    if (current && !current.auto && sameHsva(current.manual, normalized)) {
+      return;
+    }
+    const map = new Map(previous);
+    map.set(token, { auto: false, manual: normalized });
+    commitStates(map);
   };
 
   const updateAuto = (token: ThemeToken, checked: boolean): void => {
-    setStates((previous) => {
-      const map = new Map(previous);
-      if (checked) {
-        const autoMap = new Map(previous);
-        const current =
-          previous.get(token) ?? createInitialTokenState(token, previous);
-        autoMap.set(token, { ...current, auto: true });
-        map.set(token, {
-          auto: true,
-          manual: normalizeHsvaForToken(
-            token,
-            rgbaToHsva(resolveToken(token, autoMap)),
-          ),
-        });
-      } else {
-        map.set(token, {
-          auto: false,
-          manual: normalizeHsvaForToken(
-            token,
-            rgbaToHsva(resolveToken(token, previous)),
-          ),
-        });
-      }
-      return map;
-    });
+    const previous = statesRef.current;
+    const map = new Map(previous);
+    if (checked) {
+      const autoMap = new Map(previous);
+      const current =
+        previous.get(token) ?? createInitialTokenState(token, previous);
+      autoMap.set(token, { ...current, auto: true });
+      map.set(token, {
+        auto: true,
+        manual: normalizeHsvaForToken(
+          token,
+          rgbaToHsva(resolveToken(token, autoMap)),
+        ),
+      });
+    } else {
+      map.set(token, {
+        auto: false,
+        manual: normalizeHsvaForToken(
+          token,
+          rgbaToHsva(resolveToken(token, previous)),
+        ),
+      });
+    }
+    commitStates(map);
   };
 
   const toggleSimpleMode = (enabled: boolean): void => {
